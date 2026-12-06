@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Masonic Passport</title>
+<meta name="theme-color" content="#0b1730">
+<meta name="description" content="A private travel passport for the lodges you have visited.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Passport">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="/vendor/leaflet.css">
+<link rel="stylesheet" href="/vendor/MarkerCluster.css">
+<link rel="stylesheet" href="/vendor/MarkerCluster.Default.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app" hidden>
+  <header id="top">
+    <h1><span class="mark" aria-hidden="true">&#9670;</span> Masonic Passport</h1>
+    <div id="chips" aria-live="polite"></div>
+  </header>
+
+  <main>
+    <section id="view-map" class="view">
+      <div id="map" aria-label="World map of lodges"></div>
+      <div id="mapbar">
+        <div id="searchwrap">
+          <input id="search" type="search" placeholder="Search lodges, cities, Grand Lodges…" autocomplete="off" aria-label="Search lodges">
+          <ul id="results" hidden></ul>
+        </div>
+        <div id="filters" role="group" aria-label="Map layers">
+          <button data-layer="lodges" class="on" aria-pressed="true">Lodges</button>
+          <button data-layer="gl" class="on" aria-pressed="true">Grand Lodges</button>
+          <button data-layer="visited" class="on" aria-pressed="true">Visited</button>
+        </div>
+      </div>
+      <div id="mapbtns">
+        <button id="btn-locate" title="Show my location" aria-label="Show my location">&#10148;</button>
+        <button id="btn-add" title="Add a lodge that isn’t listed" aria-label="Add a lodge">+</button>
+      </div>
+      <div id="loadnote" hidden></div>
+    </section>
+
+    <section id="view-passport" class="view" hidden></section>
+    <section id="view-brethren" class="view" hidden></section>
+    <section id="view-me" class="view" hidden></section>
+  </main>
+
+  <nav id="tabs" aria-label="Sections">
+    <a href="#map" data-tab="map"><i>&#127758;</i><span>Map</span></a>
+    <a href="#passport" data-tab="passport"><i>&#128216;</i><span>Passport</span></a>
+    <a href="#brethren" data-tab="brethren"><i>&#129309;</i><span>Brethren</span></a>
+    <a href="#me" data-tab="me"><i>&#127942;</i><span>Journey</span></a>
+  </nav>
+
+  <aside id="sheet" hidden aria-live="polite">
+    <button id="sheet-close" aria-label="Close">&times;</button>
+    <div id="sheet-body"></div>
+  </aside>
+  <div id="toast" role="status" hidden></div>
+</div>
+
+<div id="login" hidden>
+  <form id="loginform">
+    <div class="seal">&#9670;</div>
+    <h2>Masonic Passport</h2>
+    <p>Enter your PIN to open your passport.</p>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN" required>
+    <button type="submit">Open</button>
+    <p id="loginerr" role="alert"></p>
+  </form>
+</div>
+<div id="boot">Opening your passport…</div>
+
+<script src="/vendor/leaflet.js"></script>
+<script src="/vendor/leaflet.markercluster.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+# your passport: private, never commit
+/data/passport.json*
+/data/photos/
+/data/.secret
+/data/raw/

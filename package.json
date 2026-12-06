@@ -1,0 +1,11 @@
+{
+  "name": "masonic-passport",
+  "version": "0.1.0",
+  "description": "A private, self-hosted travel passport for the lodges you have visited.",
+  "private": true,
+  "scripts": {
+    "start": "node server/server.js",
+    "data": "python3 tools/make_grand_lodges.py && python3 tools/fetch_osm_lodges.py && python3 tools/build_lodges.py"
+  },
+  "engines": { "node": ">=20" }
+}

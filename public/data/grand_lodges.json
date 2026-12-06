@@ -1,0 +1,514 @@
+[
+ {
+  "id": "US-AL",
+  "name": "Grand Lodge of Alabama",
+  "seat": "Montgomery",
+  "lat": 32.377,
+  "lon": -86.3,
+  "region": "us"
+ },
+ {
+  "id": "US-AK",
+  "name": "Grand Lodge of Alaska",
+  "seat": "Anchorage",
+  "lat": 61.218,
+  "lon": -149.9,
+  "region": "us"
+ },
+ {
+  "id": "US-AZ",
+  "name": "Grand Lodge of Arizona",
+  "seat": "Phoenix",
+  "lat": 33.448,
+  "lon": -112.074,
+  "region": "us"
+ },
+ {
+  "id": "US-AR",
+  "name": "Grand Lodge of Arkansas",
+  "seat": "Little Rock",
+  "lat": 34.746,
+  "lon": -92.29,
+  "region": "us"
+ },
+ {
+  "id": "US-CA",
+  "name": "Grand Lodge of California",
+  "seat": "San Francisco",
+  "lat": 37.775,
+  "lon": -122.419,
+  "region": "us"
+ },
+ {
+  "id": "US-CO",
+  "name": "Grand Lodge of Colorado",
+  "seat": "Highlands Ranch",
+  "lat": 39.554,
+  "lon": -104.969,
+  "region": "us"
+ },
+ {
+  "id": "US-CT",
+  "name": "Grand Lodge of Connecticut",
+  "seat": "Wallingford",
+  "lat": 41.457,
+  "lon": -72.823,
+  "region": "us"
+ },
+ {
+  "id": "US-DE",
+  "name": "Grand Lodge of Delaware",
+  "seat": "Wilmington",
+  "lat": 39.739,
+  "lon": -75.54,
+  "region": "us"
+ },
+ {
+  "id": "US-DC",
+  "name": "Grand Lodge of the District of Columbia",
+  "seat": "Washington",
+  "lat": 38.907,
+  "lon": -77.037,
+  "region": "us"
+ },
+ {
+  "id": "US-FL",
+  "name": "Grand Lodge of Florida",
+  "seat": "Jacksonville",
+  "lat": 30.332,
+  "lon": -81.656,
+  "region": "us"
+ },
+ {
+  "id": "US-GA",
+  "name": "Grand Lodge of Georgia",
+  "seat": "Macon",
+  "lat": 32.841,
+  "lon": -83.632,
+  "region": "us"
+ },
+ {
+  "id": "US-HI",
+  "name": "Grand Lodge of Hawaii",
+  "seat": "Honolulu",
+  "lat": 21.307,
+  "lon": -157.858,
+  "region": "us"
+ },
+ {
+  "id": "US-ID",
+  "name": "Grand Lodge of Idaho",
+  "seat": "Boise",
+  "lat": 43.615,
+  "lon": -116.202,
+  "region": "us"
+ },
+ {
+  "id": "US-IL",
+  "name": "Grand Lodge of Illinois",
+  "seat": "Springfield",
+  "lat": 39.782,
+  "lon": -89.65,
+  "region": "us"
+ },
+ {
+  "id": "US-IN",
+  "name": "Grand Lodge of Indiana",
+  "seat": "Indianapolis",
+  "lat": 39.768,
+  "lon": -86.158,
+  "region": "us"
+ },
+ {
+  "id": "US-IA",
+  "name": "Grand Lodge of Iowa",
+  "seat": "Cedar Rapids",
+  "lat": 41.977,
+  "lon": -91.666,
+  "region": "us"
+ },
+ {
+  "id": "US-KS",
+  "name": "Grand Lodge of Kansas",
+  "seat": "Topeka",
+  "lat": 39.048,
+  "lon": -95.678,
+  "region": "us"
+ },
+ {
+  "id": "US-KY",
+  "name": "Grand Lodge of Kentucky",
+  "seat": "Louisville",
+  "lat": 38.253,
+  "lon": -85.759,
+  "region": "us"
+ },
+ {
+  "id": "US-LA",
+  "name": "Grand Lodge of Louisiana",
+  "seat": "Alexandria",
+  "lat": 31.311,
+  "lon": -92.445,
+  "region": "us"
+ },
+ {
+  "id": "US-ME",
+  "name": "Grand Lodge of Maine",
+  "seat": "Portland",
+  "lat": 43.661,
+  "lon": -70.255,
+  "region": "us"
+ },
+ {
+  "id": "US-MD",
+  "name": "Grand Lodge of Maryland",
+  "seat": "Cockeysville",
+  "lat": 39.481,
+  "lon": -76.644,
+  "region": "us"
+ },
+ {
+  "id": "US-MA",
+  "name": "Grand Lodge of Masons in Massachusetts",
+  "seat": "Boston",
+  "lat": 42.36,
+  "lon": -71.058,
+  "region": "us"
+ },
+ {
+  "id": "US-MI",
+  "name": "Grand Lodge of Michigan",
+  "seat": "Lansing",
+  "lat": 42.733,
+  "lon": -84.555,
+  "region": "us"
+ },
+ {
+  "id": "US-MN",
+  "name": "Grand Lodge of Minnesota",
+  "seat": "Chanhassen",
+  "lat": 44.862,
+  "lon": -93.531,
+  "region": "us"
+ },
+ {
+  "id": "US-MS",
+  "name": "Grand Lodge of Mississippi",
+  "seat": "Jackson",
+  "lat": 32.299,
+  "lon": -90.185,
+  "region": "us"
+ },
+ {
+  "id": "US-MO",
+  "name": "Grand Lodge of Missouri",
+  "seat": "Columbia",
+  "lat": 38.952,
+  "lon": -92.334,
+  "region": "us"
+ },
+ {
+  "id": "US-MT",
+  "name": "Grand Lodge of Montana",
+  "seat": "Helena",
+  "lat": 46.589,
+  "lon": -112.039,
+  "region": "us"
+ },
+ {
+  "id": "US-NE",
+  "name": "Grand Lodge of Nebraska",
+  "seat": "Lincoln",
+  "lat": 40.814,
+  "lon": -96.703,
+  "region": "us"
+ },
+ {
+  "id": "US-NV",
+  "name": "Grand Lodge of Nevada",
+  "seat": "Reno",
+  "lat": 39.53,
+  "lon": -119.814,
+  "region": "us"
+ },
+ {
+  "id": "US-NH",
+  "name": "Grand Lodge of New Hampshire",
+  "seat": "Concord",
+  "lat": 43.208,
+  "lon": -71.538,
+  "region": "us"
+ },
+ {
+  "id": "US-NJ",
+  "name": "Grand Lodge of New Jersey",
+  "seat": "Trenton",
+  "lat": 40.217,
+  "lon": -74.743,
+  "region": "us"
+ },
+ {
+  "id": "US-NM",
+  "name": "Grand Lodge of New Mexico",
+  "seat": "Albuquerque",
+  "lat": 35.084,
+  "lon": -106.651,
+  "region": "us"
+ },
+ {
+  "id": "US-NY",
+  "name": "Grand Lodge of New York",
+  "seat": "New York",
+  "lat": 40.713,
+  "lon": -74.006,
+  "region": "us"
+ },
+ {
+  "id": "US-NC",
+  "name": "Grand Lodge of North Carolina",
+  "seat": "Raleigh",
+  "lat": 35.78,
+  "lon": -78.639,
+  "region": "us"
+ },
+ {
+  "id": "US-ND",
+  "name": "Grand Lodge of North Dakota",
+  "seat": "Fargo",
+  "lat": 46.877,
+  "lon": -96.79,
+  "region": "us"
+ },
+ {
+  "id": "US-OH",
+  "name": "Grand Lodge of Ohio",
+  "seat": "Columbus",
+  "lat": 39.961,
+  "lon": -82.999,
+  "region": "us"
+ },
+ {
+  "id": "US-OK",
+  "name": "Grand Lodge of Oklahoma",
+  "seat": "Guthrie",
+  "lat": 35.879,
+  "lon": -97.425,
+  "region": "us"
+ },
+ {
+  "id": "US-OR",
+  "name": "Grand Lodge of Oregon",
+  "seat": "Tigard",
+  "lat": 45.431,
+  "lon": -122.771,
+  "region": "us"
+ },
+ {
+  "id": "US-PA",
+  "name": "Grand Lodge of Pennsylvania",
+  "seat": "Philadelphia",
+  "lat": 39.952,
+  "lon": -75.165,
+  "region": "us"
+ },
+ {
+  "id": "US-RI",
+  "name": "Grand Lodge of Rhode Island",
+  "seat": "Providence",
+  "lat": 41.824,
+  "lon": -71.413,
+  "region": "us"
+ },
+ {
+  "id": "US-SC",
+  "name": "Grand Lodge of South Carolina",
+  "seat": "Columbia",
+  "lat": 34.0,
+  "lon": -81.035,
+  "region": "us"
+ },
+ {
+  "id": "US-SD",
+  "name": "Grand Lodge of South Dakota",
+  "seat": "Sioux Falls",
+  "lat": 43.545,
+  "lon": -96.731,
+  "region": "us"
+ },
+ {
+  "id": "US-TN",
+  "name": "Grand Lodge of Tennessee",
+  "seat": "Nashville",
+  "lat": 36.163,
+  "lon": -86.782,
+  "region": "us"
+ },
+ {
+  "id": "US-TX",
+  "name": "Grand Lodge of Texas",
+  "seat": "Waco",
+  "lat": 31.549,
+  "lon": -97.147,
+  "region": "us"
+ },
+ {
+  "id": "US-UT",
+  "name": "Grand Lodge of Utah",
+  "seat": "Salt Lake City",
+  "lat": 40.761,
+  "lon": -111.891,
+  "region": "us"
+ },
+ {
+  "id": "US-VT",
+  "name": "Grand Lodge of Vermont",
+  "seat": "South Burlington",
+  "lat": 44.467,
+  "lon": -73.171,
+  "region": "us"
+ },
+ {
+  "id": "US-VA",
+  "name": "Grand Lodge of Virginia",
+  "seat": "Richmond",
+  "lat": 37.541,
+  "lon": -77.436,
+  "region": "us"
+ },
+ {
+  "id": "US-WA",
+  "name": "Grand Lodge of Washington",
+  "seat": "Tumwater",
+  "lat": 47.007,
+  "lon": -122.909,
+  "region": "us"
+ },
+ {
+  "id": "US-WV",
+  "name": "Grand Lodge of West Virginia",
+  "seat": "Charleston",
+  "lat": 38.35,
+  "lon": -81.633,
+  "region": "us"
+ },
+ {
+  "id": "US-WI",
+  "name": "Grand Lodge of Wisconsin",
+  "seat": "Waukesha",
+  "lat": 43.012,
+  "lon": -88.231,
+  "region": "us"
+ },
+ {
+  "id": "US-WY",
+  "name": "Grand Lodge of Wyoming",
+  "seat": "Casper",
+  "lat": 42.867,
+  "lon": -106.313,
+  "region": "us"
+ },
+ {
+  "id": "US-PR",
+  "name": "Grand Lodge of Puerto Rico",
+  "seat": "San Juan",
+  "lat": 18.466,
+  "lon": -66.106,
+  "region": "us"
+ },
+ {
+  "id": "CA-AB",
+  "name": "Grand Lodge of Alberta",
+  "seat": "Calgary",
+  "lat": 51.045,
+  "lon": -114.057,
+  "region": "ca"
+ },
+ {
+  "id": "CA-BC",
+  "name": "Grand Lodge of British Columbia and Yukon",
+  "seat": "Richmond",
+  "lat": 49.166,
+  "lon": -123.134,
+  "region": "ca"
+ },
+ {
+  "id": "CA-MB",
+  "name": "Grand Lodge of Manitoba",
+  "seat": "Winnipeg",
+  "lat": 49.895,
+  "lon": -97.138,
+  "region": "ca"
+ },
+ {
+  "id": "CA-NB",
+  "name": "Grand Lodge of New Brunswick",
+  "seat": "Fredericton",
+  "lat": 45.964,
+  "lon": -66.643,
+  "region": "ca"
+ },
+ {
+  "id": "CA-NL",
+  "name": "Grand Lodge of Newfoundland and Labrador",
+  "seat": "St. John's",
+  "lat": 47.561,
+  "lon": -52.713,
+  "region": "ca"
+ },
+ {
+  "id": "CA-NS",
+  "name": "Grand Lodge of Nova Scotia",
+  "seat": "Truro",
+  "lat": 45.365,
+  "lon": -63.28,
+  "region": "ca"
+ },
+ {
+  "id": "CA-ON",
+  "name": "Grand Lodge of Ontario",
+  "seat": "Hamilton",
+  "lat": 43.256,
+  "lon": -79.869,
+  "region": "ca"
+ },
+ {
+  "id": "CA-PE",
+  "name": "Grand Lodge of Prince Edward Island",
+  "seat": "Charlottetown",
+  "lat": 46.238,
+  "lon": -63.131,
+  "region": "ca"
+ },
+ {
+  "id": "CA-QC",
+  "name": "Grand Lodge of Quebec",
+  "seat": "Montreal",
+  "lat": 45.502,
+  "lon": -73.567,
+  "region": "ca"
+ },
+ {
+  "id": "CA-SK",
+  "name": "Grand Lodge of Saskatchewan",
+  "seat": "Regina",
+  "lat": 50.445,
+  "lon": -104.619,
+  "region": "ca"
+ },
+ {
+  "id": "MX-YORK",
+  "name": "Grand Lodge of the State of York, Mexico",
+  "seat": "Mexico City",
+  "lat": 19.433,
+  "lon": -99.133,
+  "region": "other"
+ },
+ {
+  "id": "DE-ACGL",
+  "name": "American-Canadian Grand Lodge of Germany",
+  "seat": "Germany",
+  "lat": 50.11,
+  "lon": 8.682,
+  "region": "other"
+ }
+]
