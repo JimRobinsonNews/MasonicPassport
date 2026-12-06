@@ -179,3 +179,4 @@ h3.sec{font:600 .8rem var(--sans);letter-spacing:.08em;text-transform:uppercase;
 .resumecard .rlodge{font-weight:600}.resumecard .rpm{color:#7a5c14;font-weight:600;font-size:.92rem}.resumecard .rgl{color:#5a4a28;font-size:.92rem}
 .rlist{margin:8px 0 0;padding-left:18px;font-size:.93rem}.rlist li{margin:2px 0}
 .homerow{display:flex;gap:10px;align-items:flex-start;margin:6px 0 10px;padding:10px;border:1px dashed #cdbd92;border-radius:10px;background:#fffaf0;cursor:pointer}.homerow span{display:block}.homerow small{display:block;color:#5a4a28;font-weight:400;margin-top:2px}.homerow input{margin-top:4px}
+#results .addrow{border-top:1px solid #2a3f73;color:#f0d58c;font-weight:600;cursor:pointer}

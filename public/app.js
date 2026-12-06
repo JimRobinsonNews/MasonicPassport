@@ -256,9 +256,12 @@ $('#search').addEventListener('input', (e) => {
     if (out.length >= 12) break;
     if (words.every((w) => t.includes(w))) out.push({ id: l.id, name: l.name, sub: [l.city, jurName(l.jur, l.cc)].filter(Boolean).join(', ') + (S.visits[l.id] ? ' · visited' : ''), lat: l.lat, lon: l.lon });
   }
-  results.replaceChildren(...(out.length ? out.map((r) => el('li', { tabIndex: 0, on: { click: () => pick(r), keydown: (ev) => ev.key === 'Enter' && pick(r) } }, r.name, el('small', { text: r.sub }))) : [el('li', { text: 'No matches. Use + to add a lodge.' })]));
+  const raw = $('#search').value.trim();
+  const addRow = el('li', { class: 'addrow', tabIndex: 0, on: { click: () => startAddFromSearch(raw), keydown: (ev) => ev.key === 'Enter' && startAddFromSearch(raw) } }, '\uff0b Can\u2019t find it? Add \u201c' + raw.slice(0, 60) + '\u201d as a new lodge', el('small', { text: 'Looks the place up on the map for you' }));
+  results.replaceChildren(...[...out.map((r) => el('li', { tabIndex: 0, on: { click: () => pick(r), keydown: (ev) => ev.key === 'Enter' && pick(r) } }, r.name, el('small', { text: r.sub }))), raw.length >= 3 && addRow].filter(Boolean));
   results.hidden = false;
 });
+function startAddFromSearch(term) { results.hidden = true; $('#search').value = ''; addDraft = {}; openAddLodge({ query: term, autoSearch: true }); }
 function pick(r) { results.hidden = true; $('#search').value = ''; map.flyTo([r.lat, r.lon], Math.max(map.getZoom(), 13), { duration: 0.8 }); openLodge(r.id); }
 document.addEventListener('click', (e) => { if (!e.target.closest('#searchwrap')) results.hidden = true; });
 
@@ -314,6 +317,7 @@ function openAddLodge(init = {}) {
         } catch (err) { toast(err.message); }
       } } }),
       el('button', { class: 'btn ghost', text: 'Cancel', on: { click: () => { addDraft = {}; closeSheet(); } } }))));
+  if (d.autoSearch) { delete d.autoSearch; doSearch(); }
 }
 
 // ---------- sheet ----------
