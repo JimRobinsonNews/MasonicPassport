@@ -69,7 +69,7 @@ function noteFail(ip) { const f = fails.get(ip) || { n: 0, until: 0 }; f.n++; f.
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml',
   '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8', '.ico': 'image/x-icon' };
-const SEC = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'DENY' };
+const SEC = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'DENY' };
 function send(res, code, body, headers = {}) {
   const isObj = body !== null && typeof body === 'object' && !Buffer.isBuffer(body);
   res.writeHead(code, { ...SEC, ...(isObj ? { 'Content-Type': 'application/json; charset=utf-8' } : {}), ...headers });
@@ -87,6 +87,7 @@ const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : null);
 const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const ID_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
+const VISIT_LEVELS = ['flyby', 'tour', 'tyled', 'degree'];
 const PHOTO_RE = /^[a-f0-9]{24}\.jpg$/;
 
 function cleanVisit(b, existing) {
@@ -101,10 +102,30 @@ function cleanVisit(b, existing) {
     lat: num(b.lat), lon: num(b.lon),
     date: isDate(b.date) ? b.date : new Date().toISOString().slice(0, 10),
     revisits: (Array.isArray(b.revisits) ? b.revisits : []).filter(isDate).slice(0, 100),
+    level: VISIT_LEVELS.includes(b.level) ? b.level : 'tour',
     notes: str(b.notes, 4000), occasion: str(b.occasion, 120), wouldReturn: !!b.wouldReturn,
     people, photos, _removed: [...own].filter((f) => !photos.includes(f)),
     updatedAt: new Date().toISOString(),
   };
+}
+
+// ---------- place search (proxied to OpenStreetMap Nominatim: 1 req/sec, cached) ----------
+const geoCache = new Map(); let geoNext = 0;
+async function geocode(q) {
+  const key = q.toLowerCase();
+  if (geoCache.has(key)) return geoCache.get(key);
+  const wait = geoNext - Date.now(); geoNext = Math.max(Date.now(), geoNext) + 1100;
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  const r = await fetch('https://nominatim.openstreetmap.org/search?' + new URLSearchParams({ q, format: 'jsonv2', addressdetails: '1', limit: '6', 'accept-language': 'en' }),
+    { headers: { 'User-Agent': 'MasonicPassport/0.1 (self-hosted personal app)' }, signal: AbortSignal.timeout(10000) });
+  if (!r.ok) throw Object.assign(new Error('Place search is unavailable right now.'), { code: 502 });
+  const out = (await r.json()).map((x) => {
+    const a = x.address || {};
+    return { label: x.display_name.slice(0, 160), lat: Number(x.lat), lon: Number(x.lon), name: x.category === 'amenity' || x.category === 'building' || x.category === 'office' ? (x.name || '') : '',
+      city: a.city || a.town || a.village || a.municipality || a.hamlet || a.county || '', cc: (a.country_code || '').toUpperCase(), jur: ['US', 'CA'].includes((a.country_code || '').toUpperCase()) ? a['ISO3166-2-lvl4'] || '' : '' }; // jurisdictions = states/provinces for US/CA only, like the bundled data
+  });
+  geoCache.set(key, out); if (geoCache.size > 500) geoCache.delete(geoCache.keys().next().value);
+  return out;
 }
 
 // ---------- API ----------
@@ -125,6 +146,12 @@ async function api(req, res, url) {
     return send(res, 200, { ok: true }, { 'Set-Cookie': `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0` });
   if (!authed(req)) return send(res, 401, { error: 'auth' });
 
+  if (url.pathname === '/api/geocode' && req.method === 'GET') {
+    const q = (url.searchParams.get('q') || '').trim().slice(0, 150);
+    if (q.length < 3) return send(res, 400, { error: 'Type at least 3 characters.' });
+    return send(res, 200, await geocode(q));
+  }
+
   if (url.pathname === '/api/state' && req.method === 'GET') return send(res, 200, db);
   if (url.pathname === '/api/export' && req.method === 'GET')
     return send(res, 200, db, { 'Content-Disposition': 'attachment; filename="masonic-passport-backup.json"' });
@@ -141,6 +168,14 @@ async function api(req, res, url) {
     const id = 'c' + crypto.randomBytes(5).toString('hex');
     db.custom[id] = { id, name: str(b.name, 140), city: str(b.city, 80), cc: str(b.cc, 4).toUpperCase(), jur: str(b.jur, 12), lat, lon, street: '', web: '' };
     await save(); return send(res, 201, db.custom[id]);
+  }
+  const lm = /^\/api\/lodge\/(c[a-f0-9]{10})$/.exec(url.pathname);
+  if (lm && req.method === 'DELETE') {
+    const id = lm[1];
+    const v = db.visits[id];
+    if (v) { for (const f of v.photos || []) fs.promises.unlink(path.join(PHOTO_DIR, f)).catch(() => {}); delete db.visits[id]; }
+    delete db.custom[id];
+    await save(); return send(res, 200, { ok: true });
   }
   let m = /^\/api\/visit\/([^/]+)$/.exec(url.pathname);
   if (m) {
@@ -195,10 +230,11 @@ const server = http.createServer(async (req, res) => {
     if (rel === '/') rel = '/index.html';
     const file = path.join(PUBLIC, rel);
     if (!file.startsWith(PUBLIC + path.sep)) return send(res, 403, 'Forbidden', { 'Content-Type': 'text/plain' });
-    const noCache = /\.(html|webmanifest)$|sw\.js$/.test(file);
+    const noCache = !rel.startsWith('/vendor/') && !rel.startsWith('/icons/'); // app files revalidate; vendored libs cache
     return serveFile(req, res, file, { 'Cache-Control': noCache ? 'no-cache' : 'public, max-age=3600' });
   } catch (e) {
     if (e.code === 413) return send(res, 413, { error: 'Upload too large' });
+    if (e.code === 502 || e.name === 'TimeoutError') return send(res, 502, { error: 'Place search is unavailable right now.' });
     console.error(e);
     return send(res, e instanceof SyntaxError ? 400 : 500, { error: e instanceof SyntaxError ? 'Bad JSON' : 'Server error' });
   }

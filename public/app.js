@@ -84,16 +84,17 @@ function buildSearchIndex() {
 // ---------- derived stats ----------
 function visitList() { return Object.values(S.visits).sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || '').localeCompare(b.createdAt || '')); }
 function stats() {
-  const vs = visitList(); const juris = new Set(), countries = new Set(); let dist = 0, people = new Set(), photos = 0, notes = 0, returns = 0, north = 0, south = 0, glv = 0;
+  const vs = visitList(); const juris = new Set(), countries = new Set(); let tyled = 0, degree = 0, dist = 0, people = new Set(), photos = 0, notes = 0, returns = 0, north = 0, south = 0, glv = 0;
   vs.forEach((v, i) => {
     if (v.cc) countries.add(v.cc);
     const jk = v.jur || (v.cc ? 'C-' + v.cc : ''); if (jk) juris.add(jk);
     if (i) dist += km(vs[i - 1], v);
     (v.people || []).forEach((p) => people.add((p.name + '|' + (p.email || '')).toLowerCase()));
     photos += (v.photos || []).length; if ((v.notes || '').length > 20) notes++; returns += (v.revisits || []).length;
+    if (v.level === 'tyled' || v.level === 'degree') tyled++; if (v.level === 'degree') degree++;
     v.lat >= 0 ? north++ : south++; if (v.lodgeId.startsWith('gl:')) glv++;
   });
-  return { lodges: vs.length, jurisdictions: juris.size, countries: countries.size, km: Math.round(dist), people: people.size, photos, notes, returns, bothHemis: north > 0 && south > 0, glv };
+  return { lodges: vs.length, jurisdictions: juris.size, countries: countries.size, km: Math.round(dist), people: people.size, photos, notes, returns, bothHemis: north > 0 && south > 0, glv, tyled, degree };
 }
 const LEVELS = [
   [0, 'Newly Passported', '\u{1F9ED}'], [1, 'Wayfarer', '\u{1F45E}'], [5, 'Sojourner', '\u{1F392}'], [10, 'Traveller', '\u{1F9F3}'],
@@ -106,6 +107,9 @@ const MILESTONES = [
   ['l25', '\u{1F4D6}', 'A Full Passport', 'Visit 25 lodges', (s) => s.lodges, 25],
   ['l50', '\u{1F3DB}️', 'Fifty Lodges', 'Visit 50 lodges', (s) => s.lodges, 50],
   ['l100', '\u{1F451}', 'Centurion of Fellowship', 'Visit 100 lodges', (s) => s.lodges, 100],
+  ['ty1', '\u{1F6AA}', 'Behind the Tyled Door', 'Attend a tyled meeting', (s) => s.tyled, 1],
+  ['ty10', '\u{1F91D}', 'A Regular Visitor', 'Attend 10 tyled meetings', (s) => s.tyled, 10],
+  ['dg1', '\u{1F319}', 'Degree Night Guest', 'Attend a tyled meeting and degree night', (s) => s.degree, 1],
   ['j3', '\u{1F9ED}', 'Beyond the Home Jurisdiction', 'Visit lodges in 3 jurisdictions', (s) => s.jurisdictions, 3],
   ['j10', '\u{1F4CD}', 'Ten Jurisdictions', '10 states, provinces or countries', (s) => s.jurisdictions, 10],
   ['j25', '\u{1F5FA}️', 'Twenty-Five Jurisdictions', '25 states, provinces or countries', (s) => s.jurisdictions, 25],
@@ -136,6 +140,15 @@ function renderChips() {
   );
 }
 
+// ---------- visit levels ----------
+const VLEVELS = [
+  ['flyby', 'Flyby', 'SIGHTED', 'Just saw the building, spotted it, and maybe took a picture'],
+  ['tour', 'Quick tour', 'TOURED', 'Had a quick tour on a non-meeting or special night'],
+  ['tyled', 'Tyled meeting', 'TYLED MEETING', 'Attended a tyled meeting'],
+  ['degree', 'Tyled meeting + degree night', 'DEGREE NIGHT', 'Attended a tyled meeting and a degree night'],
+];
+const vlevel = (v) => VLEVELS.find((l) => l[0] === v.level) || VLEVELS[1];
+
 // ---------- stamp art ----------
 const INKS = ['#1d3a73', '#8e2f3a', '#2d6a4f', '#5b3a8a', '#7a4a12'];
 function stampSVG(v, opts = {}) {
@@ -146,14 +159,28 @@ function stampSVG(v, opts = {}) {
   <defs><path id="t${uid}" d="M 30 100 A 70 70 0 0 1 170 100"/><path id="b${uid}" d="M 24 100 A 76 76 0 0 0 176 100"/>
   <filter id="r${uid}"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="${h % 50}" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.5" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></defs>
   <g transform="rotate(${rot} 100 100)" fill="none" stroke="${ink}" filter="url(#r${uid})" opacity=".92">
-    <circle cx="100" cy="100" r="94" stroke-width="4"/><circle cx="100" cy="100" r="86" stroke-width="1.5"/><circle cx="100" cy="100" r="58" stroke-width="1.5"/>
+    <circle cx="100" cy="100" r="94" stroke-width="4"${v.level === 'flyby' ? ' stroke-dasharray="9 5"' : ''}/>${v.level === 'degree' ? '<circle cx="100" cy="100" r="90" stroke-width="1"/>' : ''}<circle cx="100" cy="100" r="86" stroke-width="1.5"/><circle cx="100" cy="100" r="58" stroke-width="1.5"/>
     <text fill="${ink}" stroke="none" font-family="Georgia,serif" font-weight="700" font-size="${name.length > 24 ? 10 : 12}" letter-spacing="1.2"><textPath href="#t${uid}" startOffset="50%" text-anchor="middle">${name.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textPath></text>
     <text fill="${ink}" stroke="none" font-family="Georgia,serif" font-weight="700" font-size="9.5" letter-spacing="1.5"><textPath href="#b${uid}" startOffset="50%" text-anchor="middle">${place.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textPath></text>
     <g stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M100 70 L78 118 M100 70 L122 118"/><path d="M100 128 L76 104 M100 128 L124 104"/></g>
     <text x="100" y="105" text-anchor="middle" fill="${ink}" stroke="none" font-family="Georgia,serif" font-weight="700" font-size="20">G</text>
-    <text x="100" y="147" text-anchor="middle" fill="${ink}" stroke="none" font-family="Georgia,serif" font-weight="700" font-size="11" letter-spacing="1">${v.date ? fmtDate(v.date).toUpperCase() : ''}</text>
+    <text x="100" y="137" text-anchor="middle" fill="${ink}" stroke="none" font-family="Georgia,serif" font-weight="700" font-size="7.5" letter-spacing="1.2">${vlevel(v)[2]}</text>
+    <text x="100" y="151" text-anchor="middle" fill="${ink}" stroke="none" font-family="Georgia,serif" font-weight="700" font-size="10" letter-spacing="1">${v.date ? fmtDate(v.date).toUpperCase() : ''}</text>
   </g></svg>`;
   return svg;
+}
+function sealSVG(g) {
+  const h = hash(g.id), ink = INKS[h % INKS.length], uid = 'z' + h.toString(36);
+  const code = g.id.includes('-') ? g.id.split('-')[1] : g.id;
+  const nm = g.name.replace(/^Grand Lodge of (the )?/, '').toUpperCase().slice(0, 32).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Seal of the ${nm.toLowerCase()} Grand Lodge">
+  <defs><path id="t${uid}" d="M 30 100 A 70 70 0 0 1 170 100"/><path id="b${uid}" d="M 24 100 A 76 76 0 0 0 176 100"/></defs>
+  <g stroke="${ink}" fill="none"><circle cx="100" cy="100" r="95" fill="${ink}" fill-opacity=".08" stroke-width="5"/><circle cx="100" cy="100" r="87" stroke-width="1.5"/><circle cx="100" cy="100" r="57" stroke-width="1.5"/>
+  <text fill="${ink}" stroke="none" font-family="Georgia,serif" font-weight="700" font-size="11" letter-spacing="2"><textPath href="#t${uid}" startOffset="50%" text-anchor="middle">GRAND LODGE OF</textPath></text>
+  <text fill="${ink}" stroke="none" font-family="Georgia,serif" font-weight="700" font-size="${nm.length > 22 ? 9 : 11.5}" letter-spacing="1.5"><textPath href="#b${uid}" startOffset="50%" text-anchor="middle">${nm}</textPath></text>
+  <g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M100 62 L76 114 M100 62 L124 114"/><path d="M100 126 L74 100 M100 126 L126 100"/></g>
+  <text x="100" y="101" text-anchor="middle" fill="${ink}" stroke="none" font-family="Georgia,serif" font-weight="700" font-size="22">G</text>
+  <text x="100" y="146" text-anchor="middle" fill="${ink}" stroke="none" font-family="Georgia,serif" font-weight="700" font-size="15" letter-spacing="3">${code}</text></g></svg>`;
 }
 function blankStamp() {
   return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="100" r="90" fill="none" stroke="#7a6a45" stroke-width="3" stroke-dasharray="6 7"/></svg>';
@@ -233,36 +260,58 @@ $('#search').addEventListener('input', (e) => {
 function pick(r) { results.hidden = true; $('#search').value = ''; map.flyTo([r.lat, r.lon], Math.max(map.getZoom(), 13), { duration: 0.8 }); openLodge(r.id); }
 document.addEventListener('click', (e) => { if (!e.target.closest('#searchwrap')) results.hidden = true; });
 
-// add custom lodge
-let adding = false;
-$('#btn-add').addEventListener('click', () => { adding = !adding; document.body.classList.toggle('adding', adding); $('#btn-add').classList.toggle('active', adding); if (adding) { showView('map'); toast('Tap the map where the lodge is.', 5000); } });
+// add a lodge that isn't listed: search a place, or pick the spot on the map
+const ALL_CC = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ');
+let adding = false, addDraft = {};
+$('#btn-add').addEventListener('click', () => { addDraft = {}; openAddLodge(); });
 function onMapClick(e) {
   if (!adding) return;
   adding = false; document.body.classList.remove('adding'); $('#btn-add').classList.remove('active');
-  openAddLodge(e.latlng.lat, e.latlng.lng);
+  const n = nearestInfo(e.latlng.lat, e.latlng.lng);
+  openAddLodge({ lat: e.latlng.lat, lon: e.latlng.lng, cc: n.cc, jur: n.jur });
 }
 function nearestInfo(lat, lon) {
   let best = null, bd = 400;
   for (const l of S.lodges) { if (!l.cc) continue; const d = km({ lat, lon }, l); if (d < bd) { bd = d; best = l; } }
   return best ? { cc: best.cc, jur: best.jur } : { cc: '', jur: '' };
 }
-function openAddLodge(lat, lon) {
-  const near = nearestInfo(lat, lon);
-  const ccs = [...new Set([...S.lodges.map((l) => l.cc), near.cc].filter(Boolean))].sort((a, b) => countryName(a).localeCompare(countryName(b)));
-  const name = el('input', { placeholder: 'e.g. Harmony Lodge No. 12', maxLength: 140 });
-  const city = el('input', { placeholder: 'City / town', maxLength: 80 });
-  const cc = el('select', {}, el('option', { value: '', text: 'Country…' }), ccs.map((c) => el('option', { value: c, text: flag(c) + ' ' + countryName(c), selected: c === near.cc })));
+function openAddLodge(init = {}) {
+  const d = Object.assign(addDraft, init);
+  const name = el('input', { value: d.name || '', placeholder: 'e.g. Concordia Lodge No. 12', maxLength: 140, on: { input: (e) => (d.name = e.target.value) } });
+  const q = el('input', { type: 'search', value: d.query || '', placeholder: 'e.g. St. Gallen, Switzerland, or a street address', on: { input: (e) => (d.query = e.target.value), keydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); doSearch(); } } } });
+  const status = el('div', { class: 'sub' }); const list = el('div');
+  async function doSearch() {
+    const term = q.value.trim(); if (term.length < 3) return;
+    status.textContent = 'Searching…'; list.replaceChildren();
+    try {
+      const r = await api('GET', '/api/geocode?q=' + encodeURIComponent(term));
+      status.textContent = r.length ? 'Choose the right place:' : 'No matches. Try a nearby town, or pick the spot on the map.';
+      list.replaceChildren(...r.map((p) => el('button', { class: 'btn ghost block', type: 'button', style: 'text-align:left;font-weight:400;margin-top:6px', text: p.label, on: { click: () => {
+        Object.assign(d, { lat: p.lat, lon: p.lon, city: p.city || d.city || '', cc: p.cc || d.cc || '', jur: p.jur || '' }); if (!d.name && p.name) d.name = p.name;
+        showView('map'); map.flyTo([p.lat, p.lon], 15, { duration: 0.6 }); openAddLodge();
+      } } })));
+    } catch (err) { status.textContent = err.message; }
+  }
+  const city = el('input', { value: d.city || '', placeholder: 'City / town', maxLength: 80, on: { input: (e) => (d.city = e.target.value) } });
+  const codes = [...new Set([...ALL_CC, d.cc].filter(Boolean))].sort((a, b) => countryName(a).localeCompare(countryName(b)));
+  const cc = el('select', { on: { change: (e) => { d.cc = e.target.value; d.jur = ''; } } }, el('option', { value: '', text: 'Country…' }), codes.map((c) => el('option', { value: c, text: flag(c) + ' ' + countryName(c), selected: c === d.cc })));
+  const pinned = d.lat != null;
   openSheet(el('div', {},
-    el('h2', { text: 'Add a lodge' }), el('div', { class: 'sub', text: `Pinned at ${lat.toFixed(4)}, ${lon.toFixed(4)}` }),
+    el('h2', { text: 'Add a lodge' }), el('div', { class: 'sub', text: 'Find the place, then name the lodge.' }),
+    el('label', { text: 'Find the place' }), el('div', { class: 'row' }, q, el('button', { class: 'btn', type: 'button', text: 'Search', style: 'flex:0 0 auto', on: { click: doSearch } })),
+    status, list,
+    el('button', { class: 'btn ghost small', type: 'button', style: 'margin-top:8px', text: 'Or pick the spot on the map', on: { click: () => { adding = true; document.body.classList.add('adding'); $('#btn-add').classList.add('active'); closeSheet(); showView('map'); toast('Tap the map where the lodge is.', 5000); } } }),
+    el('div', { class: 'note', text: pinned ? `\u{1F4CD} Pinned at ${d.lat.toFixed(4)}, ${d.lon.toFixed(4)}` : 'No location chosen yet.' }),
     el('label', { text: 'Lodge name' }), name, el('label', { text: 'City' }), city, el('label', { text: 'Country' }), cc,
     el('div', { class: 'actions' },
       el('button', { class: 'btn gold', text: 'Add to map', on: { click: async () => {
+        if (!pinned) return toast('Search for the place or pick the spot on the map first.');
         try {
-          const c = await api('POST', '/api/lodge', { name: name.value, city: city.value, cc: cc.value, jur: cc.value && near.cc === cc.value ? near.jur : '', lat, lon });
-          S.custom[c.id] = c; S.lodges.push({ ...c }); S.byId.set(c.id, S.lodges.at(-1)); buildSearchIndex(); buildMarkers(); openLodge(c.id);
+          const c = await api('POST', '/api/lodge', { name: d.name, city: d.city, cc: d.cc, jur: d.jur, lat: d.lat, lon: d.lon });
+          S.custom[c.id] = c; S.lodges.push({ ...c }); S.byId.set(c.id, S.lodges.at(-1)); buildSearchIndex(); buildMarkers(); addDraft = {}; openLodge(c.id);
         } catch (err) { toast(err.message); }
       } } }),
-      el('button', { class: 'btn ghost', text: 'Cancel', on: { click: closeSheet } }))));
+      el('button', { class: 'btn ghost', text: 'Cancel', on: { click: () => { addDraft = {}; closeSheet(); } } }))));
 }
 
 // ---------- sheet ----------
@@ -290,17 +339,19 @@ function openLodge(id) {
   if (!v) {
     const note = l.isGL ? 'Grand Lodge of the Conference of Grand Masters of Masons in North America (cogmna.info). The pin marks the seat city, not an exact address.'
       : id.startsWith('c') ? 'You added this lodge yourself.' : 'Listed from OpenStreetMap. Listing a lodge here does not confirm it is regular: always confirm recognition with your own Grand Lodge before visiting.';
-    openSheet(el('div', {}, head, el('div', { class: 'note', text: note }),
+    openSheet(el('div', {}, head, l.isGL && glExtras(l), el('div', { class: 'note', text: note }),
       safeUrl(l.web) && el('p', {}, el('a', { href: safeUrl(l.web), target: '_blank', rel: 'noopener noreferrer', text: 'Website ↗' })),
       el('div', { class: 'actions' },
         el('button', { class: 'btn gold block', text: 'Stamp my passport', on: { click: () => openVisitForm(l, null, true) } }),
-        el('a', { class: 'btn ghost block', href: `https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lon}`, target: '_blank', rel: 'noopener noreferrer', text: 'Directions' }))));
+        el('a', { class: 'btn ghost block', href: `https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lon}`, target: '_blank', rel: 'noopener noreferrer', text: 'Directions' }),
+        isCustom(id) && el('button', { class: 'btn danger block', text: 'Remove this lodge', on: { click: () => removeCustomLodge(l) } }))));
     return;
   }
   const people = (v.people || []).map(personCard);
   openSheet(el('div', {}, head,
+    l.isGL && glExtras(l),
     el('div', { class: 'stamp-hero', innerHTML: stampSVG(v, { u: 'sh' }) }),
-    el('dl', { class: 'kv' }, el('dt', { text: 'Visited' }), el('dd', { text: fmtDate(v.date) }),
+    el('dl', { class: 'kv' }, el('dt', { text: 'Visited' }), el('dd', { text: fmtDate(v.date) }), el('dt', { text: 'How' }), el('dd', { text: vlevel(v)[1] }),
       v.occasion && [el('dt', { text: 'Occasion' }), el('dd', { text: v.occasion })],
       (v.revisits || []).length > 0 && [el('dt', { text: 'Returned' }), el('dd', { text: v.revisits.map(fmtDate).join(' · ') })],
       v.wouldReturn && [el('dt', { text: 'Verdict' }), el('dd', { text: 'Would gladly return' })]),
@@ -310,7 +361,27 @@ function openLodge(id) {
     el('div', { class: 'actions' },
       el('button', { class: 'btn', text: 'Edit entry', on: { click: () => openVisitForm(l, v, false) } }),
       el('button', { class: 'btn ghost', text: 'I returned today', on: { click: async () => { await saveVisit(l.id, { ...v, revisits: [...(v.revisits || []), today()] }); openLodge(l.id); toast('Return visit recorded.'); } } }),
-      el('a', { class: 'btn ghost', href: `https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lon}`, target: '_blank', rel: 'noopener noreferrer', text: 'Directions' }))));
+      el('a', { class: 'btn ghost', href: `https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lon}`, target: '_blank', rel: 'noopener noreferrer', text: 'Directions' }),
+      isCustom(id) && el('button', { class: 'btn danger', text: 'Remove this lodge', on: { click: () => removeCustomLodge(l) } }))));
+}
+const isCustom = (id) => /^c[a-f0-9]{10}$/.test(id);
+async function removeCustomLodge(l) {
+  const has = !!S.visits[l.id];
+  if (!confirm(`Remove \u201c${l.name}\u201d from the map?` + (has ? ' Its stamp, notes and photos will be deleted too.' : '') + ' This cannot be undone.')) return;
+  await api('DELETE', '/api/lodge/' + l.id);
+  const m = markers.get(l.id); if (m) cluster.removeLayer(m); markers.delete(l.id);
+  delete S.custom[l.id]; delete S.visits[l.id]; S.lodges = S.lodges.filter((x) => x.id !== l.id); S.byId.delete(l.id);
+  buildSearchIndex(); rebuildVisitedMarkers(); renderChips(); closeSheet(); refreshView(); toast('Lodge removed.');
+}
+function glExtras(l) {
+  const g = S.glById.get(l.jur);
+  const mine = visitList().filter((v) => v.jur === l.jur && !v.lodgeId.startsWith('gl:'));
+  return [
+    el('div', { class: 'stamp-hero seal', innerHTML: g ? sealSVG(g) : '' }),
+    el('h3', { class: 'sec', text: `Your stamps in this jurisdiction \u00b7 ${mine.length}` }),
+    mine.length ? el('div', { class: 'minis' }, mine.map((v) => el('button', { class: 'stampcell', title: v.name, innerHTML: stampSVG(v, { u: 'm' }), on: { click: () => { map.flyTo([v.lat, v.lon], 13); openLodge(v.lodgeId); } } })))
+      : el('div', { class: 'sub', text: 'None yet. Lodges you stamp in this jurisdiction will gather here.' }),
+  ];
 }
 function personCard(p) {
   return el('div', { class: 'person' }, el('b', { text: p.name }), p.role && ` · ${p.role}`, p.lodge && el('div', { text: p.lodge }),
@@ -349,6 +420,7 @@ function openVisitForm(l, existing, isNew) {
   const occasion = el('input', { value: v.occasion || '', placeholder: 'Stated meeting, degree night, festive board…', maxLength: 120, list: 'occ' });
   const dl = el('datalist', { id: 'occ' }, ['Stated meeting', 'Degree work', 'Festive board', 'Installation', 'Lodge of instruction', 'Open house', 'Visit to the Grand Lodge'].map((o) => el('option', { value: o })));
   const notes = el('textarea', { value: v.notes || '', placeholder: 'Who welcomed you, what you will remember…', maxLength: 4000 });
+  let level = v.level || (isNew ? 'tyled' : 'tour');
   const wr = el('input', { type: 'checkbox', checked: !!v.wouldReturn });
   let people = (v.people || []).map((p) => ({ ...p })); let photos = [...(v.photos || [])]; let revisits = [...(v.revisits || [])];
   const peopleBox = el('div'); const thumbs = el('div', { class: 'thumbs' }); const revBox = el('div');
@@ -367,13 +439,15 @@ function openVisitForm(l, existing, isNew) {
   const form = el('form', { on: { submit: async (e) => {
     e.preventDefault(); save.disabled = true;
     try {
-      const saved = await saveVisit(l.id, { date: date.value, occasion: occasion.value, notes: notes.value, wouldReturn: wr.checked, people: people.filter((p) => p.name.trim()), photos, revisits: revisits.filter(Boolean), name: l.name, city: l.city, cc: l.cc, jur: l.jur, lat: l.lat, lon: l.lon });
+      const saved = await saveVisit(l.id, { date: date.value, level, occasion: occasion.value, notes: notes.value, wouldReturn: wr.checked, people: people.filter((p) => p.name.trim()), photos, revisits: revisits.filter(Boolean), name: l.name, city: l.city, cc: l.cc, jur: l.jur, lat: l.lat, lon: l.lon });
       openLodge(l.id); if (isNew) $('#sheet .stamp-hero')?.classList.add('stamp-new'); toast(isNew ? 'Passport stamped.' : 'Saved.');
       void saved;
     } catch (err) { toast(err.message); save.disabled = false; }
   } } },
     el('h2', { text: isNew ? 'Stamp your passport' : 'Edit entry' }), el('div', { class: 'sub', text: l.name }),
     el('div', { class: 'note', text: 'Keep it fraternal: record fellowship and friendship only. Nothing ritual, and nothing you would not say in front of the Tyler.' }),
+    el('label', { text: 'How did you visit?' }),
+    el('div', { class: 'levels', role: 'radiogroup' }, VLEVELS.map(([k, name, , desc]) => el('label', { class: 'lvl' }, el('input', { type: 'radio', name: 'lvl', value: k, checked: k === level, on: { change: () => (level = k) } }), el('span', {}, el('b', { text: name }), el('small', { text: desc }))))),
     el('label', { text: 'Date of visit' }), date, el('label', { text: 'Occasion' }), occasion, dl,
     el('label', { text: 'Notes' }), notes,
     el('label', { text: 'Brethren I met' }), peopleBox,

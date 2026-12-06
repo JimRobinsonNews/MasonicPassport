@@ -159,3 +159,10 @@ h3.sec{font:600 .8rem var(--sans);letter-spacing:.08em;text-transform:uppercase;
 .leaflet-popup-tip{background:var(--parch)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .paper a:not(.btn),.card a:not(.btn),#sheet a:not(.btn){color:#7a5612}
+
+#sheet label.lvl{display:flex;gap:10px;align-items:flex-start;text-transform:none;letter-spacing:0;font-size:.95rem;font-weight:400;color:var(--ink);margin:6px 0;padding:8px 10px;border:1px solid #d6c89d;border-radius:10px;background:#fbf4e2;cursor:pointer}
+#sheet label.lvl input{width:auto;margin-top:3px}
+#sheet label.lvl b{display:block}#sheet label.lvl small{color:#6b5a3a}
+#sheet label.lvl:has(input:checked){border-color:var(--gold);background:#f3e6bd;box-shadow:0 0 0 1px var(--gold)}
+.stamp-hero.seal svg{width:150px;height:150px}
+.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
