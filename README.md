@@ -35,6 +35,19 @@ Installing requires HTTPS (or `localhost`). For use away from home, put it behin
 - **Journey**: a traveller level, stats (lodges, jurisdictions, countries, kilometres) and 22 milestones. No leaderboards, and no titles that echo Masonic degrees. The entry form reminds you to record fellowship only, never ritual.
 - **Add a lodge** with the **+** button if one isn't listed.
 
+## Apple Wallet card (optional, set up later)
+
+The Journey tab can produce a card for your iPhone with your name, home lodge, contact details, a free-text Masonic resume and a QR code that saves your contact. It is labelled as a self-reported travel passport, not proof of membership.
+
+Apple only accepts passes signed with a certificate from a paid Apple Developer account:
+
+1. In the Apple Developer portal, create a **Pass Type ID** (for example `pass.com.yourname.masonicpassport`) and a certificate for it. Export the certificate and private key as PEM.
+2. Download Apple's **WWDR** intermediate certificate (PEM).
+3. Put `pass.pem`, `pass.key` and `wwdr.pem` in `data/pass/` (gitignored; never commit them).
+4. Start the server with `PASS_TYPE_ID=pass.com.yourname.masonicpassport APPLE_TEAM_ID=YOURTEAMID` (plus `PASS_KEY_PASSPHRASE` if the key is encrypted). `openssl` must be installed.
+
+The pass does not update itself: re-add it after you change your details or stamp new lodges.
+
 ## About the lodge data (please read)
 
 cogmna.info is the site of the *Conference of Grand Masters of Masons in North America*. It does **not** publish a list of lodges, and recognition is decided by each Grand Lodge, not by a central list. Its Commission on Information for Recognition ([masonicrecognition.org](https://masonicrecognition.org)) publishes research reports on Grand Lodges, but explicitly makes no recognition recommendations.
@@ -42,7 +55,8 @@ cogmna.info is the site of the *Conference of Grand Masters of Masons in North A
 So this app combines:
 
 1. **Grand Lodges**: the Conference's member Grand Lodges (US states, DC, Puerto Rico, Canadian provinces, State of York Mexico, American-Canadian Grand Lodge of Germany), in [`public/data/grand_lodges.json`](public/data/grand_lodges.json). Pins mark each seat city (approximate). Please check and correct against the current COGMNA roster.
-2. **Lodge buildings**: from OpenStreetMap (`club=freemasonry` and `social_centre:for=freemasons`, about 1,400 buildings today). Coverage is partial, and many real lodges are missing: add them with **+** and **not verified as regular**. The app says so, and you should confirm recognition with your own Grand Lodge before visiting anywhere.
+   Also listed, in a lighter style, are about 35 other well-known Grand Lodges (UGLE, Scotland, Ireland, the Australian states, France, Switzerland's Alpina and others). They are not COGMNA members and are there for travel interest. Check recognition with your own Grand Lodge.
+2. **Lodge buildings**: from OpenStreetMap (tagged `club=freemasonry` / `social_centre:for=freemasons`, plus buildings *named* Masonic Hall, Temple, Freemasons' Hall and so on, searched country by country). UGLE and most other Grand Lodges publish no open lodge directory, so coverage is partial, and many real lodges are missing: add them with **+** and **not verified as regular**. The app says so, and you should confirm recognition with your own Grand Lodge before visiting anywhere.
 
 Refresh the lodge list any time:
 

@@ -166,3 +166,8 @@ h3.sec{font:600 .8rem var(--sans);letter-spacing:.08em;text-transform:uppercase;
 #sheet label.lvl:has(input:checked){border-color:var(--gold);background:#f3e6bd;box-shadow:0 0 0 1px var(--gold)}
 .stamp-hero.seal svg{width:150px;height:150px}
 .minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+.gl-icon.other{border-color:#b9c4dc;color:#dfe6f5}.gl-icon.other.done{background:#b9c4dc;color:var(--navy)}
+
+.pform{display:grid;gap:10px}.pf{display:block}.pf span{display:block;font-size:.76rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#5a4a28;margin-bottom:3px}
+.pform input[type=text],.pform input[type=email],.pform input[type=tel],.pform textarea{width:100%;padding:9px 10px;border:1px solid #cdbd92;border-radius:8px;background:#fffaf0;color:var(--ink);font-size:16px}
+.pform .checkrow label{display:flex;gap:8px;align-items:center;font-size:.92rem;color:var(--ink)}

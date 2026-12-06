@@ -5,3 +5,11 @@ node_modules/
 /data/photos/
 /data/.secret
 /data/raw/
+# private source files (mailing lists etc.): never commit
+/data/private/
+*.pdf
+# Apple Wallet signing certificates and keys: never commit
+/data/pass/
+*.pem
+*.key
+*.p12

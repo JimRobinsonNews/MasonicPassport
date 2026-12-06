@@ -5,7 +5,9 @@
   "seat": "Montgomery",
   "lat": 32.377,
   "lon": -86.3,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-AK",
@@ -13,7 +15,9 @@
   "seat": "Anchorage",
   "lat": 61.218,
   "lon": -149.9,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-AZ",
@@ -21,7 +25,9 @@
   "seat": "Phoenix",
   "lat": 33.448,
   "lon": -112.074,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-AR",
@@ -29,7 +35,9 @@
   "seat": "Little Rock",
   "lat": 34.746,
   "lon": -92.29,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-CA",
@@ -37,7 +45,9 @@
   "seat": "San Francisco",
   "lat": 37.775,
   "lon": -122.419,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-CO",
@@ -45,7 +55,9 @@
   "seat": "Highlands Ranch",
   "lat": 39.554,
   "lon": -104.969,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-CT",
@@ -53,7 +65,9 @@
   "seat": "Wallingford",
   "lat": 41.457,
   "lon": -72.823,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-DE",
@@ -61,7 +75,9 @@
   "seat": "Wilmington",
   "lat": 39.739,
   "lon": -75.54,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-DC",
@@ -69,7 +85,9 @@
   "seat": "Washington",
   "lat": 38.907,
   "lon": -77.037,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-FL",
@@ -77,7 +95,9 @@
   "seat": "Jacksonville",
   "lat": 30.332,
   "lon": -81.656,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-GA",
@@ -85,7 +105,9 @@
   "seat": "Macon",
   "lat": 32.841,
   "lon": -83.632,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-HI",
@@ -93,7 +115,9 @@
   "seat": "Honolulu",
   "lat": 21.307,
   "lon": -157.858,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-ID",
@@ -101,7 +125,9 @@
   "seat": "Boise",
   "lat": 43.615,
   "lon": -116.202,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-IL",
@@ -109,7 +135,9 @@
   "seat": "Springfield",
   "lat": 39.782,
   "lon": -89.65,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-IN",
@@ -117,7 +145,9 @@
   "seat": "Indianapolis",
   "lat": 39.768,
   "lon": -86.158,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-IA",
@@ -125,7 +155,9 @@
   "seat": "Cedar Rapids",
   "lat": 41.977,
   "lon": -91.666,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-KS",
@@ -133,7 +165,9 @@
   "seat": "Topeka",
   "lat": 39.048,
   "lon": -95.678,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-KY",
@@ -141,7 +175,9 @@
   "seat": "Louisville",
   "lat": 38.253,
   "lon": -85.759,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-LA",
@@ -149,7 +185,9 @@
   "seat": "Alexandria",
   "lat": 31.311,
   "lon": -92.445,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-ME",
@@ -157,7 +195,9 @@
   "seat": "Portland",
   "lat": 43.661,
   "lon": -70.255,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-MD",
@@ -165,7 +205,9 @@
   "seat": "Cockeysville",
   "lat": 39.481,
   "lon": -76.644,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-MA",
@@ -173,7 +215,9 @@
   "seat": "Boston",
   "lat": 42.36,
   "lon": -71.058,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-MI",
@@ -181,7 +225,9 @@
   "seat": "Lansing",
   "lat": 42.733,
   "lon": -84.555,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-MN",
@@ -189,7 +235,9 @@
   "seat": "Chanhassen",
   "lat": 44.862,
   "lon": -93.531,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-MS",
@@ -197,7 +245,9 @@
   "seat": "Jackson",
   "lat": 32.299,
   "lon": -90.185,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-MO",
@@ -205,7 +255,9 @@
   "seat": "Columbia",
   "lat": 38.952,
   "lon": -92.334,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-MT",
@@ -213,7 +265,9 @@
   "seat": "Helena",
   "lat": 46.589,
   "lon": -112.039,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-NE",
@@ -221,7 +275,9 @@
   "seat": "Lincoln",
   "lat": 40.814,
   "lon": -96.703,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-NV",
@@ -229,7 +285,9 @@
   "seat": "Reno",
   "lat": 39.53,
   "lon": -119.814,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-NH",
@@ -237,7 +295,9 @@
   "seat": "Concord",
   "lat": 43.208,
   "lon": -71.538,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-NJ",
@@ -245,7 +305,9 @@
   "seat": "Trenton",
   "lat": 40.217,
   "lon": -74.743,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-NM",
@@ -253,7 +315,9 @@
   "seat": "Albuquerque",
   "lat": 35.084,
   "lon": -106.651,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-NY",
@@ -261,7 +325,9 @@
   "seat": "New York",
   "lat": 40.713,
   "lon": -74.006,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-NC",
@@ -269,7 +335,9 @@
   "seat": "Raleigh",
   "lat": 35.78,
   "lon": -78.639,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-ND",
@@ -277,7 +345,9 @@
   "seat": "Fargo",
   "lat": 46.877,
   "lon": -96.79,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-OH",
@@ -285,7 +355,9 @@
   "seat": "Columbus",
   "lat": 39.961,
   "lon": -82.999,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-OK",
@@ -293,7 +365,9 @@
   "seat": "Guthrie",
   "lat": 35.879,
   "lon": -97.425,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-OR",
@@ -301,7 +375,9 @@
   "seat": "Tigard",
   "lat": 45.431,
   "lon": -122.771,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-PA",
@@ -309,7 +385,9 @@
   "seat": "Philadelphia",
   "lat": 39.952,
   "lon": -75.165,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-RI",
@@ -317,7 +395,9 @@
   "seat": "Providence",
   "lat": 41.824,
   "lon": -71.413,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-SC",
@@ -325,7 +405,9 @@
   "seat": "Columbia",
   "lat": 34.0,
   "lon": -81.035,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-SD",
@@ -333,7 +415,9 @@
   "seat": "Sioux Falls",
   "lat": 43.545,
   "lon": -96.731,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-TN",
@@ -341,7 +425,9 @@
   "seat": "Nashville",
   "lat": 36.163,
   "lon": -86.782,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-TX",
@@ -349,7 +435,9 @@
   "seat": "Waco",
   "lat": 31.549,
   "lon": -97.147,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-UT",
@@ -357,7 +445,9 @@
   "seat": "Salt Lake City",
   "lat": 40.761,
   "lon": -111.891,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-VT",
@@ -365,7 +455,9 @@
   "seat": "South Burlington",
   "lat": 44.467,
   "lon": -73.171,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-VA",
@@ -373,7 +465,9 @@
   "seat": "Richmond",
   "lat": 37.541,
   "lon": -77.436,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-WA",
@@ -381,7 +475,9 @@
   "seat": "Tumwater",
   "lat": 47.007,
   "lon": -122.909,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-WV",
@@ -389,7 +485,9 @@
   "seat": "Charleston",
   "lat": 38.35,
   "lon": -81.633,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-WI",
@@ -397,7 +495,9 @@
   "seat": "Waukesha",
   "lat": 43.012,
   "lon": -88.231,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-WY",
@@ -405,7 +505,9 @@
   "seat": "Casper",
   "lat": 42.867,
   "lon": -106.313,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "US-PR",
@@ -413,7 +515,9 @@
   "seat": "San Juan",
   "lat": 18.466,
   "lon": -66.106,
-  "region": "us"
+  "region": "us",
+  "cc": "US",
+  "cogmna": true
  },
  {
   "id": "CA-AB",
@@ -421,7 +525,9 @@
   "seat": "Calgary",
   "lat": 51.045,
   "lon": -114.057,
-  "region": "ca"
+  "region": "ca",
+  "cc": "CA",
+  "cogmna": true
  },
  {
   "id": "CA-BC",
@@ -429,7 +535,9 @@
   "seat": "Richmond",
   "lat": 49.166,
   "lon": -123.134,
-  "region": "ca"
+  "region": "ca",
+  "cc": "CA",
+  "cogmna": true
  },
  {
   "id": "CA-MB",
@@ -437,7 +545,9 @@
   "seat": "Winnipeg",
   "lat": 49.895,
   "lon": -97.138,
-  "region": "ca"
+  "region": "ca",
+  "cc": "CA",
+  "cogmna": true
  },
  {
   "id": "CA-NB",
@@ -445,7 +555,9 @@
   "seat": "Fredericton",
   "lat": 45.964,
   "lon": -66.643,
-  "region": "ca"
+  "region": "ca",
+  "cc": "CA",
+  "cogmna": true
  },
  {
   "id": "CA-NL",
@@ -453,7 +565,9 @@
   "seat": "St. John's",
   "lat": 47.561,
   "lon": -52.713,
-  "region": "ca"
+  "region": "ca",
+  "cc": "CA",
+  "cogmna": true
  },
  {
   "id": "CA-NS",
@@ -461,7 +575,9 @@
   "seat": "Truro",
   "lat": 45.365,
   "lon": -63.28,
-  "region": "ca"
+  "region": "ca",
+  "cc": "CA",
+  "cogmna": true
  },
  {
   "id": "CA-ON",
@@ -469,7 +585,9 @@
   "seat": "Hamilton",
   "lat": 43.256,
   "lon": -79.869,
-  "region": "ca"
+  "region": "ca",
+  "cc": "CA",
+  "cogmna": true
  },
  {
   "id": "CA-PE",
@@ -477,7 +595,9 @@
   "seat": "Charlottetown",
   "lat": 46.238,
   "lon": -63.131,
-  "region": "ca"
+  "region": "ca",
+  "cc": "CA",
+  "cogmna": true
  },
  {
   "id": "CA-QC",
@@ -485,7 +605,9 @@
   "seat": "Montreal",
   "lat": 45.502,
   "lon": -73.567,
-  "region": "ca"
+  "region": "ca",
+  "cc": "CA",
+  "cogmna": true
  },
  {
   "id": "CA-SK",
@@ -493,7 +615,9 @@
   "seat": "Regina",
   "lat": 50.445,
   "lon": -104.619,
-  "region": "ca"
+  "region": "ca",
+  "cc": "CA",
+  "cogmna": true
  },
  {
   "id": "MX-YORK",
@@ -501,7 +625,9 @@
   "seat": "Mexico City",
   "lat": 19.433,
   "lon": -99.133,
-  "region": "other"
+  "region": "other",
+  "cc": "MX",
+  "cogmna": true
  },
  {
   "id": "DE-ACGL",
@@ -509,6 +635,348 @@
   "seat": "Germany",
   "lat": 50.11,
   "lon": 8.682,
-  "region": "other"
+  "region": "other",
+  "cc": "DE",
+  "cogmna": true
+ },
+ {
+  "id": "GB-UGLE",
+  "name": "United Grand Lodge of England",
+  "seat": "London (Freemasons' Hall)",
+  "lat": 51.5159,
+  "lon": -0.1209,
+  "region": "other",
+  "cc": "GB",
+  "cogmna": false
+ },
+ {
+  "id": "GB-SCT",
+  "name": "Grand Lodge of Scotland",
+  "seat": "Edinburgh",
+  "lat": 55.9556,
+  "lon": -3.1966,
+  "region": "other",
+  "cc": "GB",
+  "cogmna": false
+ },
+ {
+  "id": "IE-GLI",
+  "name": "Grand Lodge of Ireland",
+  "seat": "Dublin",
+  "lat": 53.3405,
+  "lon": -6.2566,
+  "region": "other",
+  "cc": "IE",
+  "cogmna": false
+ },
+ {
+  "id": "AU-NSW",
+  "name": "United Grand Lodge of New South Wales and the Australian Capital Territory",
+  "seat": "Sydney",
+  "lat": -33.8764,
+  "lon": 151.2075,
+  "region": "other",
+  "cc": "AU",
+  "cogmna": false
+ },
+ {
+  "id": "AU-VIC",
+  "name": "United Grand Lodge of Victoria",
+  "seat": "Melbourne",
+  "lat": -37.8116,
+  "lon": 144.984,
+  "region": "other",
+  "cc": "AU",
+  "cogmna": false
+ },
+ {
+  "id": "AU-QLD",
+  "name": "United Grand Lodge of Queensland",
+  "seat": "Brisbane",
+  "lat": -27.4698,
+  "lon": 153.0251,
+  "region": "other",
+  "cc": "AU",
+  "cogmna": false
+ },
+ {
+  "id": "AU-SA",
+  "name": "Grand Lodge of South Australia and the Northern Territory",
+  "seat": "Adelaide",
+  "lat": -34.9285,
+  "lon": 138.5999,
+  "region": "other",
+  "cc": "AU",
+  "cogmna": false
+ },
+ {
+  "id": "AU-WA",
+  "name": "Grand Lodge of Western Australia",
+  "seat": "Perth",
+  "lat": -31.9505,
+  "lon": 115.8605,
+  "region": "other",
+  "cc": "AU",
+  "cogmna": false
+ },
+ {
+  "id": "AU-TAS",
+  "name": "Grand Lodge of Tasmania",
+  "seat": "Hobart",
+  "lat": -42.8821,
+  "lon": 147.3272,
+  "region": "other",
+  "cc": "AU",
+  "cogmna": false
+ },
+ {
+  "id": "NZ-GLNZ",
+  "name": "Grand Lodge of New Zealand",
+  "seat": "Wellington",
+  "lat": -41.2866,
+  "lon": 174.7756,
+  "region": "other",
+  "cc": "NZ",
+  "cogmna": false
+ },
+ {
+  "id": "ZA-GLSA",
+  "name": "Grand Lodge of South Africa",
+  "seat": "Cape Town",
+  "lat": -33.9249,
+  "lon": 18.4241,
+  "region": "other",
+  "cc": "ZA",
+  "cogmna": false
+ },
+ {
+  "id": "FR-GLNF",
+  "name": "Grande Loge Nationale Française",
+  "seat": "Paris",
+  "lat": 48.8566,
+  "lon": 2.3522,
+  "region": "other",
+  "cc": "FR",
+  "cogmna": false
+ },
+ {
+  "id": "CH-ALPINA",
+  "name": "Grand Lodge Alpina (Switzerland)",
+  "seat": "Switzerland (approx., Bern)",
+  "lat": 46.948,
+  "lon": 7.4474,
+  "region": "other",
+  "cc": "CH",
+  "cogmna": false
+ },
+ {
+  "id": "DE-VGLVD",
+  "name": "United Grand Lodges of Germany",
+  "seat": "Berlin",
+  "lat": 52.52,
+  "lon": 13.405,
+  "region": "other",
+  "cc": "DE",
+  "cogmna": false
+ },
+ {
+  "id": "NL-GON",
+  "name": "Grand Orient of the Netherlands",
+  "seat": "The Hague",
+  "lat": 52.0705,
+  "lon": 4.3007,
+  "region": "other",
+  "cc": "NL",
+  "cogmna": false
+ },
+ {
+  "id": "DK-DOF",
+  "name": "Danish Order of Freemasons",
+  "seat": "Copenhagen",
+  "lat": 55.6761,
+  "lon": 12.5683,
+  "region": "other",
+  "cc": "DK",
+  "cogmna": false
+ },
+ {
+  "id": "SE-SFMO",
+  "name": "Swedish Order of Freemasons",
+  "seat": "Stockholm",
+  "lat": 59.3293,
+  "lon": 18.0686,
+  "region": "other",
+  "cc": "SE",
+  "cogmna": false
+ },
+ {
+  "id": "NO-NOF",
+  "name": "Norwegian Order of Freemasons",
+  "seat": "Oslo",
+  "lat": 59.9139,
+  "lon": 10.7522,
+  "region": "other",
+  "cc": "NO",
+  "cogmna": false
+ },
+ {
+  "id": "FI-GLF",
+  "name": "Grand Lodge of Finland",
+  "seat": "Helsinki",
+  "lat": 60.1699,
+  "lon": 24.9384,
+  "region": "other",
+  "cc": "FI",
+  "cogmna": false
+ },
+ {
+  "id": "IS-IOF",
+  "name": "Icelandic Order of Freemasons",
+  "seat": "Reykjavik",
+  "lat": 64.1466,
+  "lon": -21.9426,
+  "region": "other",
+  "cc": "IS",
+  "cogmna": false
+ },
+ {
+  "id": "IT-GOI",
+  "name": "Grande Oriente d'Italia",
+  "seat": "Rome",
+  "lat": 41.9028,
+  "lon": 12.4964,
+  "region": "other",
+  "cc": "IT",
+  "cogmna": false
+ },
+ {
+  "id": "ES-GLE",
+  "name": "Gran Logia de España",
+  "seat": "Madrid",
+  "lat": 40.4168,
+  "lon": -3.7038,
+  "region": "other",
+  "cc": "ES",
+  "cogmna": false
+ },
+ {
+  "id": "PT-GLLP",
+  "name": "Grande Loja Legal de Portugal",
+  "seat": "Lisbon",
+  "lat": 38.7223,
+  "lon": -9.1393,
+  "region": "other",
+  "cc": "PT",
+  "cogmna": false
+ },
+ {
+  "id": "AT-GLA",
+  "name": "Grand Lodge of Austria",
+  "seat": "Vienna",
+  "lat": 48.2082,
+  "lon": 16.3738,
+  "region": "other",
+  "cc": "AT",
+  "cogmna": false
+ },
+ {
+  "id": "GR-GLG",
+  "name": "Grand Lodge of Greece",
+  "seat": "Athens",
+  "lat": 37.9838,
+  "lon": 23.7275,
+  "region": "other",
+  "cc": "GR",
+  "cogmna": false
+ },
+ {
+  "id": "IL-GLI",
+  "name": "Grand Lodge of the State of Israel",
+  "seat": "Jerusalem",
+  "lat": 31.7683,
+  "lon": 35.2137,
+  "region": "other",
+  "cc": "IL",
+  "cogmna": false
+ },
+ {
+  "id": "IN-GLI",
+  "name": "Grand Lodge of India",
+  "seat": "New Delhi",
+  "lat": 28.6139,
+  "lon": 77.209,
+  "region": "other",
+  "cc": "IN",
+  "cogmna": false
+ },
+ {
+  "id": "PH-GLP",
+  "name": "Grand Lodge of Free and Accepted Masons of the Philippines",
+  "seat": "Manila",
+  "lat": 14.5995,
+  "lon": 120.9842,
+  "region": "other",
+  "cc": "PH",
+  "cogmna": false
+ },
+ {
+  "id": "JP-GLJ",
+  "name": "Grand Lodge of Japan",
+  "seat": "Tokyo",
+  "lat": 35.6762,
+  "lon": 139.6503,
+  "region": "other",
+  "cc": "JP",
+  "cogmna": false
+ },
+ {
+  "id": "CL-GLC",
+  "name": "Gran Logia de Chile",
+  "seat": "Santiago",
+  "lat": -33.4489,
+  "lon": -70.6693,
+  "region": "other",
+  "cc": "CL",
+  "cogmna": false
+ },
+ {
+  "id": "AR-GLA",
+  "name": "Gran Logia de la Argentina de Libres y Aceptados Masones",
+  "seat": "Buenos Aires",
+  "lat": -34.6037,
+  "lon": -58.3816,
+  "region": "other",
+  "cc": "AR",
+  "cogmna": false
+ },
+ {
+  "id": "CU-GLC",
+  "name": "Gran Logia de la Isla de Cuba",
+  "seat": "Havana",
+  "lat": 23.1136,
+  "lon": -82.3666,
+  "region": "other",
+  "cc": "CU",
+  "cogmna": false
+ },
+ {
+  "id": "GH-GLG",
+  "name": "Grand Lodge of Ghana",
+  "seat": "Accra",
+  "lat": 5.6037,
+  "lon": -0.187,
+  "region": "other",
+  "cc": "GH",
+  "cogmna": false
+ },
+ {
+  "id": "NG-GLN",
+  "name": "Grand Lodge of Nigeria",
+  "seat": "Lagos",
+  "lat": 6.5244,
+  "lon": 3.3792,
+  "region": "other",
+  "cc": "NG",
+  "cogmna": false
  }
 ]

@@ -68,10 +68,13 @@ async function loadAll() {
     fetch('/data/grand_lodges.json').then((r) => r.json()),
     fetch('/data/lodges.json').then((r) => (r.ok ? r.json() : { rows: [] })).catch(() => ({ rows: [] })),
   ]);
+  // optional per-Grand-Lodge lists (e.g. imported from a mailing list), same row format
+  const extras = await Promise.all(['/data/lodges_ga.json'].map((u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
   S.visits = state.visits || {}; S.custom = state.custom || {}; S.profile = state.profile || {};
   S.gls = gl; S.glById = new Map(gl.map((g) => [g.id, g]));
   const f = lod.fields || [];
   S.lodges = (lod.rows || []).map((r) => Object.fromEntries(f.map((k, i) => [k, r[i]])));
+  for (const x of extras) if (x) S.lodges.push(...x.rows.map((r) => Object.fromEntries(x.fields.map((k, i) => [k, r[i]]))));
   S.lodgeSource = lod.source; S.lodgeBuilt = lod.built;
   for (const c of Object.values(S.custom)) S.lodges.push({ ...c });
   S.byId = new Map(S.lodges.map((l) => [l.id, l]));
@@ -210,6 +213,13 @@ function visitedMarker(v) {
   m.bindTooltip(v.name, { direction: 'top', offset: [0, -14] });
   return m;
 }
+function glMarker(g) {
+  const done = !!S.visits[glKey(g.id)];
+  const m = L.marker([g.lat, g.lon], { icon: L.divIcon({ className: '', html: `<div class="gl-icon ${done ? 'done' : ''} ${g.cogmna ? '' : 'other'}"><span>GL</span></div>`, iconSize: [26, 26], iconAnchor: [13, 13] }), zIndexOffset: 500 });
+  m.on('click', (e) => { L.DomEvent.stopPropagation(e); openLodge(glKey(g.id)); });
+  m.bindTooltip(g.name + ' (seat: ' + g.seat + ')', { direction: 'top', offset: [0, -12] });
+  return m;
+}
 function buildMarkers() {
   cluster.clearLayers(); visitedLayer.clearLayers(); glLayer.clearLayers(); markers.clear();
   const batch = [];
@@ -218,13 +228,7 @@ function buildMarkers() {
     const m = lodgeMarker(l); markers.set(l.id, m); batch.push(m);
   }
   cluster.addLayers(batch);
-  for (const g of S.gls) {
-    const done = !!S.visits[glKey(g.id)];
-    const m = L.marker([g.lat, g.lon], { icon: L.divIcon({ className: '', html: `<div class="gl-icon ${done ? 'done' : ''}"><span>GL</span></div>`, iconSize: [26, 26], iconAnchor: [13, 13] }), zIndexOffset: 500 });
-    m.on('click', (e) => { L.DomEvent.stopPropagation(e); openLodge(glKey(g.id)); });
-    m.bindTooltip(g.name + ' (seat: ' + g.seat + ')', { direction: 'top', offset: [0, -12] });
-    glLayer.addLayer(m);
-  }
+  for (const g of S.gls) glLayer.addLayer(glMarker(g));
   for (const v of Object.values(S.visits)) if (!v.lodgeId.startsWith('gl:')) visitedLayer.addLayer(visitedMarker(v));
   applyLayers();
   $('#loadnote').hidden = S.lodges.length > 0;
@@ -324,7 +328,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheet.h
 function lodgeFromId(id) {
   if (id.startsWith('gl:')) {
     const g = S.glById.get(id.slice(3)); if (!g) return null;
-    return { id, name: g.name, city: g.seat, cc: g.id.slice(0, 2) === 'US' || g.id.slice(0, 2) === 'CA' ? g.id.slice(0, 2) : g.id === 'MX-YORK' ? 'MX' : 'DE', jur: g.id, lat: g.lat, lon: g.lon, isGL: true };
+    return { id, name: g.name, city: g.seat, cc: g.cc, jur: g.id, lat: g.lat, lon: g.lon, isGL: true };
   }
   return lodgeById(id) || (S.visits[id] ? { id, name: S.visits[id].name, city: S.visits[id].city, cc: S.visits[id].cc, jur: S.visits[id].jur, lat: S.visits[id].lat, lon: S.visits[id].lon } : null);
 }
@@ -337,7 +341,7 @@ function openLodge(id) {
     el('div', { class: 'sub' }, el('span', { class: 'tag', text: l.isGL ? 'Grand Lodge seat' : id.startsWith('c') && !id.startsWith('gl:') ? 'Added by you' : 'Lodge' }), `${flag(l.cc)} ${where}`),
   ];
   if (!v) {
-    const note = l.isGL ? 'Grand Lodge of the Conference of Grand Masters of Masons in North America (cogmna.info). The pin marks the seat city, not an exact address.'
+    const note = l.isGL ? (S.glById.get(l.jur)?.cogmna ? 'A member Grand Lodge of the Conference of Grand Masters of Masons in North America (cogmna.info). The pin marks the seat city, not an exact address.' : 'A Grand Lodge outside the Conference\u2019s North American membership, listed for travel interest. The pin marks the seat city. Recognition is decided by each Grand Lodge: check with your own before visiting.')
       : id.startsWith('c') ? 'You added this lodge yourself.' : 'Listed from OpenStreetMap. Listing a lodge here does not confirm it is regular: always confirm recognition with your own Grand Lodge before visiting.';
     openSheet(el('div', {}, head, l.isGL && glExtras(l), el('div', { class: 'note', text: note }),
       safeUrl(l.web) && el('p', {}, el('a', { href: safeUrl(l.web), target: '_blank', rel: 'noopener noreferrer', text: 'Website ↗' })),
@@ -375,10 +379,10 @@ async function removeCustomLodge(l) {
 }
 function glExtras(l) {
   const g = S.glById.get(l.jur);
-  const mine = visitList().filter((v) => v.jur === l.jur && !v.lodgeId.startsWith('gl:'));
+  const mine = visitList().filter((v) => !v.lodgeId.startsWith('gl:') && (g?.cogmna ? v.jur === l.jur : v.cc === g?.cc));
   return [
     el('div', { class: 'stamp-hero seal', innerHTML: g ? sealSVG(g) : '' }),
-    el('h3', { class: 'sec', text: `Your stamps in this jurisdiction \u00b7 ${mine.length}` }),
+    el('h3', { class: 'sec', text: `Your stamps in ${g?.cogmna ? 'this jurisdiction' : countryName(g?.cc)} \u00b7 ${mine.length}` }),
     mine.length ? el('div', { class: 'minis' }, mine.map((v) => el('button', { class: 'stampcell', title: v.name, innerHTML: stampSVG(v, { u: 'm' }), on: { click: () => { map.flyTo([v.lat, v.lon], 13); openLodge(v.lodgeId); } } })))
       : el('div', { class: 'sub', text: 'None yet. Lodges you stamp in this jurisdiction will gather here.' }),
   ];
@@ -404,13 +408,7 @@ async function saveVisit(id, v) {
 function rebuildVisitedMarkers() {
   visitedLayer.clearLayers(); for (const v of Object.values(S.visits)) if (!v.lodgeId.startsWith('gl:')) visitedLayer.addLayer(visitedMarker(v));
   glLayer.clearLayers();
-  for (const g of S.gls) {
-    const done = !!S.visits[glKey(g.id)];
-    const m = L.marker([g.lat, g.lon], { icon: L.divIcon({ className: '', html: `<div class="gl-icon ${done ? 'done' : ''}"><span>GL</span></div>`, iconSize: [26, 26], iconAnchor: [13, 13] }), zIndexOffset: 500 });
-    m.on('click', (e) => { L.DomEvent.stopPropagation(e); openLodge(glKey(g.id)); });
-    m.bindTooltip(g.name + ' (seat: ' + g.seat + ')', { direction: 'top', offset: [0, -12] });
-    glLayer.addLayer(m);
-  }
+  for (const g of S.gls) glLayer.addLayer(glMarker(g));
 }
 
 // ---------- visit form ----------
@@ -536,11 +534,30 @@ function renderBrethren() {
   root.replaceChildren(el('div', { class: 'page' }, el('div', { class: 'paper' }, el('h2', { text: 'Brethren on the road' }), el('p', { class: 'sub', text: 'Planning a trip? Filter by country to see who you know there.' }), el('div', { class: 'toolbar' }, q, reg), list)));
 }
 
+function profileForm() {
+  const P = S.profile;
+  const f = (label, node) => el('label', { class: 'pf' }, el('span', { text: label }), node);
+  const inp = (k, ph, type = 'text', max = 120) => el('input', { type, value: P[k] || '', placeholder: ph, maxLength: max });
+  const name = inp('name', 'Your name', 'text', 80), lodge = inp('lodge', 'Your home lodge, e.g. Harmony Lodge No. 12'), gl = inp('grandLodge', 'Your Grand Lodge'),
+    email = inp('email', 'you@example.com', 'email'), phone = inp('phone', '+1 555 010 0100', 'tel', 40);
+  const resume = el('textarea', { placeholder: 'Raised 2015, Harmony No. 12\nWorshipful Master 2022\nScottish Rite, York Rite, Shrine\u2026', maxLength: 2000, rows: 6 }); resume.value = P.resume || '';
+  const se = el('input', { type: 'checkbox', checked: P.shareEmail !== false }), sp = el('input', { type: 'checkbox', checked: P.sharePhone !== false });
+  const save = async () => { S.profile = await api('PUT', '/api/profile', { name: name.value, lodge: lodge.value, grandLodge: gl.value, email: email.value, phone: phone.value, resume: resume.value, shareEmail: se.checked, sharePhone: sp.checked }); toast('Saved.'); };
+  const wallet = el('div', { class: 'sub', text: 'Checking Wallet setup\u2026' });
+  api('GET', '/api/pass/status').then((st) => wallet.replaceChildren(st.configured
+    ? el('div', {}, el('p', { class: 'sub', text: 'A card for your phone with your name, contact details, resume and a QR code others can scan to save your contact. Save your details first, then re-add the card whenever they change.' }),
+        el('a', { class: 'btn gold', href: '/api/pass', text: 'Add to Apple Wallet' }))
+    : el('p', { class: 'sub', text: 'Not set up yet. It needs an Apple Developer Pass Type ID certificate on the server (missing: ' + st.missing.join(', ') + '). See the README.' }))).catch(() => {});
+  const node = el('div', { class: 'pform' }, f('Name', name), f('Home lodge', lodge), f('Grand Lodge', gl), f('Email', email), f('Phone', phone), f('Masonic resume', resume),
+    el('div', { class: 'checkrow' }, el('label', {}, se, ' Put my email on the card and QR code'), ),
+    el('div', { class: 'checkrow' }, el('label', {}, sp, ' Put my phone on the card and QR code')),
+    el('div', { class: 'actions' }, el('button', { class: 'btn', text: 'Save', on: { click: save } })));
+  return { node, wallet };
+}
 function renderMe() {
   const root = $('#view-me'); const s = stats(); const got = earned(s); const lv = level(s.lodges); const next = LEVELS.find((l) => l[0] > s.lodges);
   const pct = next ? Math.round(((s.lodges - lv[0]) / (next[0] - lv[0])) * 100) : 100;
-  const nameIn = el('input', { value: S.profile.name || '', placeholder: 'Your name', maxLength: 80 });
-  const lodgeIn = el('input', { value: S.profile.lodge || '', placeholder: 'Your home lodge', maxLength: 120 });
+  const profile = profileForm();
   const stat = (n, label) => el('div', { class: 'stat' }, el('b', { text: n }), el('span', { text: label }));
   root.replaceChildren(el('div', { class: 'page' }, el('div', { class: 'paper' },
     el('h2', { text: 'Your journey' }),
@@ -549,8 +566,8 @@ function renderMe() {
     el('h3', { class: 'sec', text: `Milestones · ${got.size} of ${MILESTONES.length}` }),
     el('div', { class: 'miles' }, MILESTONES.map(([id, ico, name, desc, fn, target]) => { const cur = Math.min(fn(s), target); const on = got.has(id);
       return el('div', { class: 'mile ' + (on ? 'got' : 'locked') }, el('div', { class: 'ico', text: ico }), el('div', { style: 'flex:1;min-width:0' }, el('b', { text: name }), el('small', { text: desc }), !on && el('div', { class: 'bar' }, el('i', { style: `width:${Math.round((cur / target) * 100)}%` })))); })),
-    el('h3', { class: 'sec', text: 'About you' }),
-    el('div', { class: 'toolbar' }, nameIn, lodgeIn, el('button', { class: 'btn', text: 'Save', on: { click: async () => { S.profile = await api('PUT', '/api/profile', { name: nameIn.value, lodge: lodgeIn.value }); toast('Saved.'); } } })),
+    el('h3', { class: 'sec', text: 'About you' }), profile.node,
+    el('h3', { class: 'sec', text: 'Apple Wallet' }), profile.wallet,
     el('h3', { class: 'sec', text: 'Your data' }),
     el('p', { class: 'sub' }, 'Everything lives on your own server. ', el('a', { href: '/api/export', download: 'masonic-passport-backup.json', text: 'Download a backup' }), ' (photos are in the server’s data/photos folder).'),
     el('p', { class: 'sub' }, `Lodge listings: ${S.lodges.filter((l) => !String(l.id).startsWith('c')).length.toLocaleString()} from OpenStreetMap contributors (ODbL)${S.lodgeBuilt ? ', built ' + S.lodgeBuilt : ''}. Grand Lodges: members of the `, el('a', { href: 'https://www.cogmna.info/', target: '_blank', rel: 'noopener noreferrer', text: 'Conference of Grand Masters of Masons in North America' }), '.'),

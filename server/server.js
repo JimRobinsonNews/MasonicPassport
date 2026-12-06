@@ -5,6 +5,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const wallet = require('./pass');
 
 const ROOT = path.resolve(__dirname, '..');
 const PUBLIC = path.join(ROOT, 'public');
@@ -146,6 +147,16 @@ async function api(req, res, url) {
     return send(res, 200, { ok: true }, { 'Set-Cookie': `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0` });
   if (!authed(req)) return send(res, 401, { error: 'auth' });
 
+  if (url.pathname === '/api/pass/status' && req.method === 'GET') { const c = wallet.config(DATA_DIR); return send(res, 200, { configured: c.ok, missing: c.missing }); }
+  if (url.pathname === '/api/pass' && req.method === 'GET') {
+    const c = wallet.config(DATA_DIR);
+    if (!c.ok) return send(res, 501, { error: 'Wallet signing is not set up. Missing: ' + c.missing.join(', ') });
+    if (!db.profile.name) return send(res, 400, { error: 'Add your name under \u201cAbout you\u201d first.' });
+    const vs = Object.values(db.visits), n = vs.length;
+    const lvl = [[0, 'Newly Passported'], [1, 'Wayfarer'], [5, 'Sojourner'], [10, 'Traveller'], [25, 'Wide Traveller'], [50, 'Far Traveller'], [100, 'Citizen of the World']].filter(([t]) => n >= t).pop()[1];
+    const stats = { level: lvl, lodges: n, countries: new Set(vs.map((v) => v.cc).filter(Boolean)).size, jurisdictions: new Set(vs.map((v) => v.jur || (v.cc ? 'C-' + v.cc : '')).filter(Boolean)).size };
+    return send(res, 200, wallet.build(db.profile, stats, c), { 'Content-Type': 'application/vnd.apple.pkpass', 'Content-Disposition': 'attachment; filename="masonic-passport.pkpass"' });
+  }
   if (url.pathname === '/api/geocode' && req.method === 'GET') {
     const q = (url.searchParams.get('q') || '').trim().slice(0, 150);
     if (q.length < 3) return send(res, 400, { error: 'Type at least 3 characters.' });
@@ -158,7 +169,8 @@ async function api(req, res, url) {
 
   if (url.pathname === '/api/profile' && req.method === 'PUT') {
     const b = JSON.parse((await readBody(req, 4096)).toString());
-    db.profile = { ...db.profile, name: str(b.name, 80), lodge: str(b.lodge, 120) };
+    db.profile = { ...db.profile, name: str(b.name, 80), lodge: str(b.lodge, 120), grandLodge: str(b.grandLodge, 120), email: str(b.email, 120), phone: str(b.phone, 40),
+      resume: str(b.resume, 2000), shareEmail: !!b.shareEmail, sharePhone: !!b.sharePhone };
     await save(); return send(res, 200, db.profile);
   }
   if (url.pathname === '/api/lodge' && req.method === 'POST') {

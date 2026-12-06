@@ -59,6 +59,11 @@ def main():
         t=e.get("tags",{})
         lat=e.get("lat") or (e.get("center") or {}).get("lat"); lon=e.get("lon") or (e.get("center") or {}).get("lon")
         if lat is None: continue
+        tagged = t.get("club")=="freemasonry" or t.get("social_centre:for")=="freemasons"
+        if not tagged:
+            nm=(t.get("name") or "").lower()
+            if t.get("amenity") in ("pub","bar","restaurant","cafe","fast_food","hotel","biergarten","nightclub") or t.get("shop") or t.get("tourism"): continue
+            if " arms" in nm or not re.search(r"masonic (hall|temple|lodge|cent|rooms|building|club)|freemasons.{0,2} hall|logenhaus|freimaurer", nm): continue
         name=(t.get("name") or t.get("official_name") or t.get("name:en") or "").strip()
         key=(round(lat,4),round(lon,4),name.lower())
         if key in seen: continue
