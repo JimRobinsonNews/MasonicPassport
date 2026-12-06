@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Post-deploy check. Usage: smoke_test.py https://gascottishrite.org/passport  [ADMIN_PIN]
 Without the PIN it only checks public behaviour (nothing is created)."""
-import sys, json, urllib.request, urllib.error
+import sys, json, os, ssl, urllib.request, urllib.error
+CTX = ssl.create_default_context(cafile='/etc/ssl/cert.pem' if os.path.exists('/etc/ssl/cert.pem') else None)  # macOS python often lacks CA certs
 base = sys.argv[1].rstrip('/'); pin = sys.argv[2] if len(sys.argv) > 2 else None
 ok = True
 def call(m, p, body=None, cookie=None):
-    h = {'Content-Type': 'application/json'}
+    h = {'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0 passport-smoke-test'}
     if cookie: h['Cookie'] = cookie
     rq = urllib.request.Request(base + p, json.dumps(body).encode() if body is not None else None, h, method=m)
-    try: r = urllib.request.urlopen(rq, timeout=15)
+    try: r = urllib.request.urlopen(rq, timeout=15, context=CTX)
     except urllib.error.HTTPError as e: r = e
     return r.status, r.read(), r.headers.get('Set-Cookie')
 def check(name, cond, extra=''):
