@@ -1,5 +1,5 @@
 // Offline shell + lodge data. Personal data (/api, /photos) is never cached here.
-const V = 'mp-v3';
+const V = 'mp-v4';
 const SHELL = ['./', 'style.css', 'app.js', 'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/leaflet.markercluster.js',
   'vendor/MarkerCluster.css', 'vendor/MarkerCluster.Default.css', 'data/grand_lodges.json', 'manifest.webmanifest'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });

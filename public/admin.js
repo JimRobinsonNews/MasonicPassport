@@ -24,6 +24,18 @@ const fmt = (d) => (d ? new Date(d).toLocaleDateString(undefined, { year: 'numer
 function login(msg) {
   const pin = el('input', { type: 'password', placeholder: 'Admin PIN', autocomplete: 'current-password' });
   const err = el('p', { class: 'err', text: msg || '' });
+  const subRow = (s, pending) => {
+    const nm = el('input', { value: s.name, maxLength: 140 });
+    return el('div', { class: 'card' },
+      pending ? nm : el('b', { text: s.name }),
+      el('div', { class: 'muted', text: [s.city, s.cc, `${s.lat.toFixed(4)}, ${s.lon.toFixed(4)}`, s.by && 'from ' + s.by, fmt(s.at)].filter(Boolean).join(' · ') }),
+      el('a', { href: `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`, target: '_blank', rel: 'noopener noreferrer', text: 'Check on Google Maps ↗' }),
+      pending && s.near.length > 0 && el('div', { class: 'warn', text: 'Possible duplicate: ' + s.near.map((n) => `${n.name} (${n.m} m)`).join('; ') }),
+      el('div', { class: 'row', style: 'margin-top:8px' }, pending
+        ? [el('button', { text: 'Approve', on: { click: async () => { await call('POST', `api/admin/submissions/${s.id}/approve`, { name: nm.value }); main(); } } }),
+           el('button', { class: 'ghost', text: 'Reject', on: { click: async () => { await call('POST', `api/admin/submissions/${s.id}/reject`, {}); main(); } } })]
+        : el('button', { class: 'danger', text: 'Unpublish', on: { click: async () => { if (!confirm(`Remove “${s.name}” from the shared list? Members who stamped it keep their stamp.`)) return; await call('DELETE', `api/admin/community/${s.id}`); main(); } } })));
+  };
   root.replaceChildren(...[el('h1', { text: 'Passport admin' }), el('form', { on: { submit: async (e) => {
     e.preventDefault();
     try { await call('POST', 'api/admin/login', { pin: pin.value }); main(); } catch (x) { err.textContent = x.message; }
@@ -33,8 +45,8 @@ function login(msg) {
 
 let revealed = null; // {title, code} - lives only in memory, never stored
 async function main() {
-  let list;
-  try { list = await call('GET', 'api/admin/users'); } catch (e) { if (e.message !== 'auth') root.textContent = e.message; return; }
+  let list, subs = { pending: [], approved: [] };
+  try { list = await call('GET', 'api/admin/users'); subs = await call('GET', 'api/admin/submissions'); } catch (e) { if (e.message !== 'auth') root.textContent = e.message; return; }
   const name = el('input', { placeholder: 'Full name (as on their dues card)', maxLength: 80 });
   const lodge = el('input', { placeholder: 'Lodge and number (optional)', maxLength: 120 });
   const note = el('textarea', { rows: 2, placeholder: 'How you verified them, e.g. “Dues card seen 6 Dec, Lodge #123”. Only you see this.', maxLength: 400 });
@@ -65,7 +77,10 @@ async function main() {
   root.replaceChildren(...[
     el('div', { class: 'row' }, el('h1', { class: 'grow', text: 'Passport admin' }), el('button', { class: 'ghost', text: 'Sign out', on: { click: async () => { await call('POST', 'api/admin/logout'); login(); } } })),
     el('p', { class: 'muted', text: 'Verify a brother the way you normally would, then create his code here. You see who is a member and how many lodges he has stamped; you never see his notes, contacts or photos.' }),
-    banner, add, el('h2', { text: `Members (${list.length})` }), rows.length ? rows : el('p', { class: 'muted', text: 'No members yet.' })].flat().filter(Boolean));
+    banner, add,
+    el('h2', { text: `Lodge suggestions (${subs.pending.length})` }), subs.pending.length ? subs.pending.map((s) => subRow(s, true)) : el('p', { class: 'muted', text: 'Nothing waiting for review.' }),
+    subs.approved.length > 0 && [el('h2', { text: `Shared lodges (${subs.approved.length})` }), subs.approved.map((s) => subRow(s, false))],
+    el('h2', { text: `Members (${list.length})` }), rows.length ? rows : el('p', { class: 'muted', text: 'No members yet.' })].flat().filter(Boolean));
 }
 
 fetch('api/admin/session', { credentials: 'same-origin' }).then((r) => r.json()).then((s) => (s.authed ? main() : login()))

@@ -63,10 +63,11 @@ $('#loginform').addEventListener('submit', async (e) => {
 
 // ---------- data load ----------
 async function loadAll() {
-  const [state, gl, lod] = await Promise.all([
+  const [state, gl, lod, shared] = await Promise.all([
     api('GET', 'api/state'),
     fetch('data/grand_lodges.json').then((r) => r.json()),
     fetch('data/lodges.json').then((r) => (r.ok ? r.json() : { rows: [] })).catch(() => ({ rows: [] })),
+    MULTI ? api('GET', 'api/community').catch(() => []) : [],
   ]);
   S.visits = state.visits || {}; S.custom = state.custom || {}; S.profile = state.profile || {};
   S.gls = gl; S.glById = new Map(gl.map((g) => [g.id, g]));
@@ -74,6 +75,7 @@ async function loadAll() {
   S.lodges = (lod.rows || []).map((r) => Object.fromEntries(f.map((k, i) => [k, r[i]])));
   S.lodgeSource = lod.source; S.lodgeBuilt = lod.built;
   for (const c of Object.values(S.custom)) S.lodges.push({ ...c });
+  for (const c of shared) if (!S.lodges.some((l) => l.id === c.id)) S.lodges.push({ ...c, community: true });
   S.byId = new Map(S.lodges.map((l) => [l.id, l]));
   buildSearchIndex();
 }
@@ -301,6 +303,7 @@ function openAddLodge(init = {}) {
   const codes = [...new Set([...ALL_CC, d.cc].filter(Boolean))].sort((a, b) => countryName(a).localeCompare(countryName(b)));
   const cc = el('select', { on: { change: (e) => { d.cc = e.target.value; d.jur = ''; } } }, el('option', { value: '', text: 'Country…' }), codes.map((c) => el('option', { value: c, text: flag(c) + ' ' + countryName(c), selected: c === d.cc })));
   const pinned = d.lat != null;
+  const share = el('input', { type: 'checkbox', checked: d.share !== false, on: { change: (e) => (d.share = e.target.checked) } });
   openSheet(el('div', {},
     el('h2', { text: 'Add a lodge' }), el('div', { class: 'sub', text: 'Find the place, then name the lodge.' }),
     el('label', { text: 'Find the place' }), el('div', { class: 'row' }, q, el('button', { class: 'btn', type: 'button', text: 'Search', style: 'flex:0 0 auto', on: { click: doSearch } })),
@@ -308,11 +311,12 @@ function openAddLodge(init = {}) {
     el('button', { class: 'btn ghost small', type: 'button', style: 'margin-top:8px', text: 'Or pick the spot on the map', on: { click: () => { adding = true; document.body.classList.add('adding'); $('#btn-add').classList.add('active'); closeSheet(); showView('map'); toast('Tap the map where the lodge is.', 5000); } } }),
     el('div', { class: 'note', text: pinned ? `\u{1F4CD} Pinned at ${d.lat.toFixed(4)}, ${d.lon.toFixed(4)}` : 'No location chosen yet.' }),
     el('label', { text: 'Lodge name' }), name, el('label', { text: 'City' }), city, el('label', { text: 'Country' }), cc,
+    MULTI && el('label', { class: 'homerow' }, share, ' Suggest this lodge to all members (reviewed by the administrator first)'),
     el('div', { class: 'actions' },
       el('button', { class: 'btn gold', text: 'Add to map', on: { click: async () => {
         if (!pinned) return toast('Search for the place or pick the spot on the map first.');
         try {
-          const c = await api('POST', 'api/lodge', { name: d.name, city: d.city, cc: d.cc, jur: d.jur, lat: d.lat, lon: d.lon });
+          const c = await api('POST', 'api/lodge', { name: d.name, city: d.city, cc: d.cc, jur: d.jur, lat: d.lat, lon: d.lon, share: MULTI && share.checked });
           S.custom[c.id] = c; S.lodges.push({ ...c }); S.byId.set(c.id, S.lodges.at(-1)); buildSearchIndex(); buildMarkers(); addDraft = {}; openLodge(c.id);
         } catch (err) { toast(err.message); }
       } } }),
@@ -340,11 +344,11 @@ function openLodge(id) {
   const where = [l.street, l.city, jurName(l.jur, l.cc)].filter(Boolean).join(', ');
   const head = [
     el('h2', { text: l.name }),
-    el('div', { class: 'sub' }, el('span', { class: 'tag', text: l.isGL ? 'Grand Lodge seat' : id.startsWith('c') && !id.startsWith('gl:') ? 'Added by you' : 'Lodge' }), `${flag(l.cc)} ${where}`),
+    el('div', { class: 'sub' }, el('span', { class: 'tag', text: l.isGL ? 'Grand Lodge seat' : l.community ? 'Shared by a member' : id.startsWith('c') && !id.startsWith('gl:') ? 'Added by you' : 'Lodge' }), `${flag(l.cc)} ${where}`),
   ];
   if (!v) {
     const note = l.isGL ? (S.glById.get(l.jur)?.cogmna ? 'A member Grand Lodge of the Conference of Grand Masters of Masons in North America (cogmna.info). The pin marks the seat city, not an exact address.' : 'A Grand Lodge outside the Conference\u2019s North American membership, listed for travel interest. The pin marks the seat city. Recognition is decided by each Grand Lodge: check with your own before visiting.')
-      : id.startsWith('c') ? 'You added this lodge yourself.' : 'Listed from OpenStreetMap. Listing a lodge here does not confirm it is regular: always confirm recognition with your own Grand Lodge before visiting.';
+      : l.community ? 'Suggested by a member and approved by the administrator. Confirm recognition with your own Grand Lodge before visiting.' : id.startsWith('c') ? 'You added this lodge yourself.' + ({ pending: ' Suggested to all members: waiting for the administrator to review it.', approved: ' Shared with all members.', rejected: ' Not shared with other members.' }[l.shared] || '') : 'Listed from OpenStreetMap. Listing a lodge here does not confirm it is regular: always confirm recognition with your own Grand Lodge before visiting.';
     openSheet(el('div', {}, head, l.isGL && glExtras(l), el('div', { class: 'note', text: note }),
       safeUrl(l.web) && el('p', {}, el('a', { href: safeUrl(l.web), target: '_blank', rel: 'noopener noreferrer', text: 'Website ↗' })),
       el('div', { class: 'actions' },

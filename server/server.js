@@ -211,6 +211,53 @@ async function geocode(q) {
   return out;
 }
 
+// ---------- shared lodges: members submit, the admin approves ----------
+const COMMUNITY_FILE = path.join(DATA_DIR, 'community.json');
+let community = { items: {} };
+try { community = { items: {}, ...JSON.parse(fs.readFileSync(COMMUNITY_FILE, 'utf8')) }; } catch (e) { if (e.code !== 'ENOENT') console.error('Could not read community.json:', e.message); }
+let communitySaving = Promise.resolve();
+function saveCommunity() {
+  communitySaving = communitySaving.then(async () => {
+    const tmp = COMMUNITY_FILE + '.tmp';
+    await fs.promises.writeFile(tmp, JSON.stringify(community, null, 1));
+    await fs.promises.rename(tmp, COMMUNITY_FILE);
+  }).catch((e) => console.error('save community failed', e));
+  return communitySaving;
+}
+let bundled = null;
+function bundledLodges() {
+  if (!bundled) {
+    try {
+      const d = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'data', 'lodges.json'), 'utf8')); const f = d.fields;
+      const ni = f.indexOf('name'), la = f.indexOf('lat'), lo = f.indexOf('lon');
+      bundled = d.rows.map((r) => ({ name: r[ni], lat: r[la], lon: r[lo] }));
+    } catch { bundled = []; }
+  }
+  return bundled;
+}
+function metres(a, b) {
+  const R = 6371000, rad = Math.PI / 180, dLa = (b.lat - a.lat) * rad, dLo = (b.lon - a.lon) * rad;
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function nearby(it) { // existing lodges within 400 m, so the admin can spot duplicates
+  const out = [];
+  for (const l of bundledLodges()) if (Math.abs(l.lat - it.lat) < 0.01 && Math.abs(l.lon - it.lon) < 0.01) { const m = metres(l, it); if (m < 400) out.push({ name: l.name, m: Math.round(m) }); }
+  for (const o of Object.values(community.items)) if (o.id !== it.id && o.status === 'approved') { const m = metres(o, it); if (m < 400) out.push({ name: o.name + ' (shared)', m: Math.round(m) }); }
+  return out.sort((a, b) => a.m - b.m).slice(0, 4);
+}
+function forgetSubmitter(uid) { // member left: drop their pending submissions, unlink approved ones from them
+  for (const [id, it] of Object.entries(community.items)) if (it.by === uid) { if (it.status === 'approved') it.by = ''; else delete community.items[id]; }
+  return saveCommunity();
+}
+const submissionView = (it) => ({ id: it.id, name: it.name, city: it.city, cc: it.cc, jur: it.jur, lat: it.lat, lon: it.lon, status: it.status, at: it.at, by: it.by ? (users.users[it.by]?.name || 'a former member') : '', near: it.status === 'pending' ? nearby(it) : [] });
+function stateFor(uid, db) { // members see the review status of lodges they chose to share
+  if (!MULTI) return db;
+  const status = {}; for (const it of Object.values(community.items)) if (it.by === uid) status[it.srcId] = it.status;
+  const custom = Object.fromEntries(Object.entries(db.custom).map(([k, c]) => [k, status[k] ? { ...c, shared: status[k] } : c]));
+  return { ...db, custom };
+}
+
 // ---------- API ----------
 const readJSON = async (req, limit) => JSON.parse((await readBody(req, limit)).toString() || '{}');
 const publicUser = (u) => {
@@ -245,6 +292,21 @@ async function adminApi(req, res, url, ip) {
     await saveUsers();
     return send(res, 201, { user: publicUser(users.users[id]), code }); // the only time the code is ever visible
   }
+
+  if (p === '/api/admin/submissions' && req.method === 'GET') {
+    const all = Object.values(community.items).sort((a, b) => (b.at || '').localeCompare(a.at || ''));
+    return send(res, 200, { pending: all.filter((i) => i.status === 'pending').map(submissionView), approved: all.filter((i) => i.status === 'approved').map(submissionView) });
+  }
+  const sm = /^\/api\/admin\/submissions\/(k[a-f0-9]{10})\/(approve|reject)$/.exec(p);
+  if (sm && req.method === 'POST') {
+    const it = community.items[sm[1]]; if (!it) return send(res, 404, { error: 'No such submission.' });
+    const b = await readJSON(req, 4096);
+    if (sm[2] === 'approve') { if (str(b.name, 140)) it.name = str(b.name, 140); if (typeof b.city === 'string') it.city = str(b.city, 80); it.status = 'approved'; it.reviewedAt = new Date().toISOString(); }
+    else { it.status = 'rejected'; it.reviewedAt = new Date().toISOString(); }
+    await saveCommunity(); return send(res, 200, submissionView(it));
+  }
+  const cm = /^\/api\/admin\/community\/(k[a-f0-9]{10})$/.exec(p);
+  if (cm && req.method === 'DELETE') { delete community.items[cm[1]]; await saveCommunity(); return send(res, 200, { ok: true }); }
   const um = /^\/api\/admin\/users\/(u[a-f0-9]{8})(?:\/(reset|disable|enable))?$/.exec(p);
   if (um) {
     const u = users.users[um[1]];
@@ -253,7 +315,7 @@ async function adminApi(req, res, url, ip) {
     if (req.method === 'POST' && (um[2] === 'disable' || um[2] === 'enable')) { u.disabled = um[2] === 'disable'; await saveUsers(); return send(res, 200, publicUser(u)); }
     if (req.method === 'PUT' && !um[2]) { const b = await readJSON(req, 4096); if (str(b.name, 80)) u.name = str(b.name, 80); u.lodge = str(b.lodge, 120); u.note = str(b.note, 400); await saveUsers(); return send(res, 200, publicUser(u)); }
     if (req.method === 'DELETE' && !um[2]) { // removes the member AND all of their passport data and photos
-      delete users.users[u.id]; stores.delete(u.id); await saveUsers(); await rmrf(path.join(USERS_DIR, u.id));
+      delete users.users[u.id]; stores.delete(u.id); await saveUsers(); await forgetSubmitter(u.id); await rmrf(path.join(USERS_DIR, u.id));
       return send(res, 200, { ok: true });
     }
   }
@@ -282,7 +344,7 @@ async function api(req, res, url) {
 
   if (url.pathname === '/api/account' && req.method === 'DELETE') { // a member erasing their own passport
     if (!MULTI) return send(res, 400, { error: 'Not available in single-user mode.' });
-    delete users.users[uid]; stores.delete(uid); await saveUsers(); await rmrf(path.join(USERS_DIR, uid));
+    delete users.users[uid]; stores.delete(uid); await saveUsers(); await forgetSubmitter(uid); await rmrf(path.join(USERS_DIR, uid));
     return send(res, 200, { ok: true }, { 'Set-Cookie': cookie(req, COOKIE, '', 0) });
   }
   if (url.pathname === '/api/pass/status' && req.method === 'GET') { const c = wallet.config(DATA_DIR); return send(res, 200, { configured: c.ok, missing: c.missing }); }
@@ -301,7 +363,11 @@ async function api(req, res, url) {
     return send(res, 200, await geocode(q));
   }
 
-  if (url.pathname === '/api/state' && req.method === 'GET') return send(res, 200, db);
+  if (url.pathname === '/api/state' && req.method === 'GET') return send(res, 200, stateFor(uid, db));
+  if (url.pathname === '/api/community' && req.method === 'GET') { // approved shared lodges from other members (your own are already in your list)
+    if (!MULTI) return send(res, 200, []);
+    return send(res, 200, Object.values(community.items).filter((i) => i.status === 'approved' && i.by !== uid).map(({ id, name, city, cc, jur, lat, lon }) => ({ id, name, city, cc, jur, lat, lon })));
+  }
   if (url.pathname === '/api/export' && req.method === 'GET')
     return send(res, 200, db, { 'Content-Disposition': 'attachment; filename="masonic-passport-backup.json"' });
 
@@ -317,7 +383,15 @@ async function api(req, res, url) {
     if (!str(b.name, 140) || lat === null || lon === null || Math.abs(lat) > 90 || Math.abs(lon) > 180) return send(res, 400, { error: 'Name and a location on the map are required.' });
     const id = 'c' + crypto.randomBytes(5).toString('hex');
     db.custom[id] = { id, name: str(b.name, 140), city: str(b.city, 80), cc: str(b.cc, 4).toUpperCase(), jur: str(b.jur, 12), lat, lon, street: '', web: '' };
-    await S.save(); return send(res, 201, db.custom[id]);
+    let shared;
+    if (MULTI && b.share === true) {
+      const mine = Object.values(community.items).filter((i) => i.by === uid && i.status === 'pending');
+      if (mine.length >= 10) return send(res, 429, { error: 'You have 10 lodges waiting for review. Please wait for those first.' });
+      const kid = 'k' + crypto.randomBytes(5).toString('hex');
+      community.items[kid] = { id: kid, srcId: id, name: db.custom[id].name, city: db.custom[id].city, cc: db.custom[id].cc, jur: db.custom[id].jur, lat, lon, status: 'pending', by: uid, at: new Date().toISOString() };
+      await saveCommunity(); shared = 'pending';
+    }
+    await S.save(); return send(res, 201, shared ? { ...db.custom[id], shared } : db.custom[id]);
   }
   const rmPhoto = (f) => fs.promises.unlink(path.join(S.photoDir, f)).catch(() => {});
   const lm = /^\/api\/lodge\/(c[a-f0-9]{10})$/.exec(url.pathname);
@@ -326,6 +400,7 @@ async function api(req, res, url) {
     const v = db.visits[id];
     if (v) { for (const f of v.photos || []) rmPhoto(f); delete db.visits[id]; }
     delete db.custom[id];
+    if (MULTI) { let changed = false; for (const [k, it] of Object.entries(community.items)) if (it.by === uid && it.srcId === id && it.status !== 'approved') { delete community.items[k]; changed = true; } if (changed) await saveCommunity(); }
     await S.save(); return send(res, 200, { ok: true });
   }
   let m = /^\/api\/visit\/([^/]+)$/.exec(url.pathname);
