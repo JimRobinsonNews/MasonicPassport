@@ -1,0 +1,29 @@
+[Unit]
+Description=Masonic Passport
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Adjust User and the two paths below to match your install.
+User=passport
+Group=passport
+WorkingDirectory=/opt/masonic-passport
+EnvironmentFile=/etc/masonic-passport.env
+ExecStart=/usr/bin/node server/server.js
+Restart=on-failure
+RestartSec=3
+
+# Hardening: the app only needs to write to its data folder.
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/masonic-passport
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

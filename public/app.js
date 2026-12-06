@@ -22,12 +22,12 @@ function el(tag, props, ...kids) {
 }
 const api = async (method, url, body, raw) => {
   const r = await fetch(url, { method, headers: body && !raw ? { 'Content-Type': 'application/json' } : undefined, body: raw ? body : body ? JSON.stringify(body) : undefined, credentials: 'same-origin' });
-  if (r.status === 401 && url !== '/api/login') { showLogin(); throw new Error('auth'); }
+  if (r.status === 401 && url !== 'api/login') { showLogin(); throw new Error('auth'); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || r.statusText);
   return j;
 };
-let toastT;
+let toastT, MULTI = false;
 function toast(msg, ms = 3500) {
   const t = $('#toast'); t.textContent = msg; t.hidden = false;
   clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms);
@@ -57,16 +57,16 @@ const jurName = (jur, cc) => S.glById.get(jur)?.name?.replace(/^Grand Lodge of (
 function showLogin() { $('#boot').hidden = true; $('#app').hidden = true; $('#login').hidden = false; $('#pin').focus(); }
 $('#loginform').addEventListener('submit', async (e) => {
   e.preventDefault();
-  try { await api('POST', '/api/login', { pin: $('#pin').value }); $('#login').hidden = true; $('#pin').value = ''; $('#loginerr').textContent = ''; start(); }
-  catch (err) { $('#loginerr').textContent = err.message === 'auth' ? 'Incorrect PIN' : err.message; }
+  try { await api('POST', 'api/login', { pin: $('#pin').value }); $('#login').hidden = true; $('#pin').value = ''; $('#loginerr').textContent = ''; start(); }
+  catch (err) { $('#loginerr').textContent = err.message === 'auth' ? 'Incorrect code' : err.message; }
 });
 
 // ---------- data load ----------
 async function loadAll() {
   const [state, gl, lod] = await Promise.all([
-    api('GET', '/api/state'),
-    fetch('/data/grand_lodges.json').then((r) => r.json()),
-    fetch('/data/lodges.json').then((r) => (r.ok ? r.json() : { rows: [] })).catch(() => ({ rows: [] })),
+    api('GET', 'api/state'),
+    fetch('data/grand_lodges.json').then((r) => r.json()),
+    fetch('data/lodges.json').then((r) => (r.ok ? r.json() : { rows: [] })).catch(() => ({ rows: [] })),
   ]);
   S.visits = state.visits || {}; S.custom = state.custom || {}; S.profile = state.profile || {};
   S.gls = gl; S.glById = new Map(gl.map((g) => [g.id, g]));
@@ -285,7 +285,7 @@ function openAddLodge(init = {}) {
     const term = q.value.trim(); if (term.length < 3) return;
     status.textContent = 'Searching…'; list.replaceChildren();
     try {
-      const r = await api('GET', '/api/geocode?q=' + encodeURIComponent(term));
+      const r = await api('GET', 'api/geocode?q=' + encodeURIComponent(term));
       status.textContent = r.length ? 'Choose the right place:' : 'No matches. Try a nearby town, or pick the spot on the map.';
       list.replaceChildren(...r.map((p) => el('button', { class: 'btn ghost block', type: 'button', style: 'text-align:left;font-weight:400;margin-top:6px', text: p.label, on: { click: () => {
         Object.assign(d, { lat: p.lat, lon: p.lon, city: p.city || d.city || '', cc: p.cc || d.cc || '', jur: p.jur || '' }); if (!d.name && p.name) d.name = p.name;
@@ -308,7 +308,7 @@ function openAddLodge(init = {}) {
       el('button', { class: 'btn gold', text: 'Add to map', on: { click: async () => {
         if (!pinned) return toast('Search for the place or pick the spot on the map first.');
         try {
-          const c = await api('POST', '/api/lodge', { name: d.name, city: d.city, cc: d.cc, jur: d.jur, lat: d.lat, lon: d.lon });
+          const c = await api('POST', 'api/lodge', { name: d.name, city: d.city, cc: d.cc, jur: d.jur, lat: d.lat, lon: d.lon });
           S.custom[c.id] = c; S.lodges.push({ ...c }); S.byId.set(c.id, S.lodges.at(-1)); buildSearchIndex(); buildMarkers(); addDraft = {}; openLodge(c.id);
         } catch (err) { toast(err.message); }
       } } }),
@@ -358,7 +358,7 @@ function openLodge(id) {
       v.wouldReturn && [el('dt', { text: 'Verdict' }), el('dd', { text: 'Would gladly return' })]),
     v.notes && [el('h3', { class: 'sec', text: 'Notes' }), el('div', { class: 'notes-text', text: v.notes })],
     people.length > 0 && [el('h3', { class: 'sec', text: 'Brethren met' }), people],
-    (v.photos || []).length > 0 && [el('h3', { class: 'sec', text: 'Photographs' }), el('div', { class: 'thumbs' }, v.photos.map((f) => el('div', {}, el('img', { src: '/photos/' + f, alt: 'Photo from ' + v.name, loading: 'lazy', on: { click: () => lightbox('/photos/' + f) } }))))],
+    (v.photos || []).length > 0 && [el('h3', { class: 'sec', text: 'Photographs' }), el('div', { class: 'thumbs' }, v.photos.map((f) => el('div', {}, el('img', { src: 'photos/' + f, alt: 'Photo from ' + v.name, loading: 'lazy', on: { click: () => lightbox('photos/' + f) } }))))],
     el('div', { class: 'actions' },
       el('button', { class: 'btn', text: 'Edit entry', on: { click: () => openVisitForm(l, v, false) } }),
       el('button', { class: 'btn ghost', text: 'I returned today', on: { click: async () => { await saveVisit(l.id, { ...v, revisits: [...(v.revisits || []), today()] }); openLodge(l.id); toast('Return visit recorded.'); } } }),
@@ -369,7 +369,7 @@ const isCustom = (id) => /^c[a-f0-9]{10}$/.test(id);
 async function removeCustomLodge(l) {
   const has = !!S.visits[l.id];
   if (!confirm(`Remove \u201c${l.name}\u201d from the map?` + (has ? ' Its stamp, notes and photos will be deleted too.' : '') + ' This cannot be undone.')) return;
-  await api('DELETE', '/api/lodge/' + l.id);
+  await api('DELETE', 'api/lodge/' + l.id);
   const m = markers.get(l.id); if (m) cluster.removeLayer(m); markers.delete(l.id);
   delete S.custom[l.id]; delete S.visits[l.id]; S.lodges = S.lodges.filter((x) => x.id !== l.id); S.byId.delete(l.id);
   buildSearchIndex(); rebuildVisitedMarkers(); renderChips(); closeSheet(); refreshView(); toast('Lodge removed.');
@@ -394,7 +394,7 @@ function lightbox(src) { const b = el('div', { class: 'lightbox', on: { click: (
 async function saveVisit(id, v) {
   const before = earned(stats());
   const l = lodgeFromId(id);
-  const saved = await api('PUT', '/api/visit/' + encodeURIComponent(id), { ...v, name: v.name || l.name, city: v.city ?? l.city, cc: v.cc || l.cc, jur: v.jur || l.jur, lat: v.lat ?? l.lat, lon: v.lon ?? l.lon });
+  const saved = await api('PUT', 'api/visit/' + encodeURIComponent(id), { ...v, name: v.name || l.name, city: v.city ?? l.city, cc: v.cc || l.cc, jur: v.jur || l.jur, lat: v.lat ?? l.lat, lon: v.lon ?? l.lon });
   S.visits[id] = saved;
   const m = markers.get(id); if (m) { cluster.removeLayer(m); markers.delete(id); }
   rebuildVisitedMarkers(); renderChips();
@@ -423,7 +423,7 @@ function openVisitForm(l, existing, isNew) {
     el('button', { class: 'rm', type: 'button', 'aria-label': 'Remove', text: '×', on: { click: () => { people.splice(i, 1); drawPeople(); } } }),
     ...[['name', 'Name', 'text'], ['role', 'Role or office (optional)', 'text'], ['lodge', 'Lodge (optional)', 'text'], ['email', 'Email (optional)', 'email'], ['phone', 'Phone (optional)', 'tel'], ['notes', 'Remember (optional)', 'text']]
       .map(([k, ph, type]) => el('input', { type, placeholder: ph, value: p[k] || '', maxLength: 120, on: { input: (e) => (p[k] = e.target.value) } })))));
-  const drawThumbs = () => thumbs.replaceChildren(...photos.map((f, i) => el('div', {}, el('img', { src: '/photos/' + f, alt: '', on: { click: () => lightbox('/photos/' + f) } }), el('button', { type: 'button', 'aria-label': 'Remove photo', text: '×', on: { click: () => { photos.splice(i, 1); drawThumbs(); } } }))));
+  const drawThumbs = () => thumbs.replaceChildren(...photos.map((f, i) => el('div', {}, el('img', { src: 'photos/' + f, alt: '', on: { click: () => lightbox('photos/' + f) } }), el('button', { type: 'button', 'aria-label': 'Remove photo', text: '×', on: { click: () => { photos.splice(i, 1); drawThumbs(); } } }))));
   const drawRev = () => revBox.replaceChildren(...revisits.map((d, i) => el('div', { class: 'row', style: 'margin-top:6px' }, el('input', { type: 'date', value: d, max: today(), on: { input: (e) => (revisits[i] = e.target.value) } }), el('button', { class: 'btn ghost small', type: 'button', text: 'Remove', style: 'flex:0 0 auto', on: { click: () => { revisits.splice(i, 1); drawRev(); } } }))));
   drawPeople(); drawThumbs(); drawRev();
   const file = el('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, on: { change: async (e) => {
@@ -454,7 +454,7 @@ function openVisitForm(l, existing, isNew) {
     el('div', { class: 'actions' }, save, el('button', { class: 'btn ghost', type: 'button', text: 'Cancel', on: { click: () => (isNew ? openLodge(l.id) : openLodge(l.id)) } }),
       !isNew && el('button', { class: 'btn danger', type: 'button', text: 'Remove stamp', on: { click: async () => {
         if (!confirm('Remove this stamp, its notes and its photos? This cannot be undone.')) return;
-        await api('DELETE', '/api/visit/' + encodeURIComponent(l.id)); delete S.visits[l.id];
+        await api('DELETE', 'api/visit/' + encodeURIComponent(l.id)); delete S.visits[l.id];
         if (!l.isGL && S.byId.has(l.id)) { const m = lodgeMarker(S.byId.get(l.id)); markers.set(l.id, m); cluster.addLayer(m); }
         rebuildVisitedMarkers(); renderChips(); closeSheet(); toast('Stamp removed.'); refreshView();
       } } })));
@@ -467,7 +467,7 @@ async function uploadPhoto(f) {
   const c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
   const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.82));
-  return api('POST', '/api/photo', blob, true);
+  return api('POST', 'api/photo', blob, true);
 }
 
 // ---------- views ----------
@@ -539,11 +539,11 @@ function profileForm() {
     email = inp('email', 'you@example.com', 'email'), phone = inp('phone', '+1 555 010 0100', 'tel', 40);
   const resume = el('textarea', { placeholder: 'Raised 2015, Harmony No. 12\nWorshipful Master 2022\nScottish Rite, York Rite, Shrine\u2026', maxLength: 2000, rows: 6 }); resume.value = P.resume || '';
   const se = el('input', { type: 'checkbox', checked: P.shareEmail !== false }), sp = el('input', { type: 'checkbox', checked: P.sharePhone !== false });
-  const save = async () => { S.profile = await api('PUT', '/api/profile', { name: name.value, lodge: lodge.value, grandLodge: gl.value, email: email.value, phone: phone.value, resume: resume.value, shareEmail: se.checked, sharePhone: sp.checked }); toast('Saved.'); };
+  const save = async () => { S.profile = await api('PUT', 'api/profile', { name: name.value, lodge: lodge.value, grandLodge: gl.value, email: email.value, phone: phone.value, resume: resume.value, shareEmail: se.checked, sharePhone: sp.checked }); toast('Saved.'); };
   const wallet = el('div', { class: 'sub', text: 'Checking Wallet setup\u2026' });
-  api('GET', '/api/pass/status').then((st) => wallet.replaceChildren(st.configured
+  api('GET', 'api/pass/status').then((st) => wallet.replaceChildren(st.configured
     ? el('div', {}, el('p', { class: 'sub', text: 'A card for your phone with your name, contact details, resume and a QR code others can scan to save your contact. Save your details first, then re-add the card whenever they change.' }),
-        el('a', { class: 'btn gold', href: '/api/pass', text: 'Add to Apple Wallet' }))
+        el('a', { class: 'btn gold', href: 'api/pass', text: 'Add to Apple Wallet' }))
     : el('p', { class: 'sub', text: 'Not set up yet. It needs an Apple Developer Pass Type ID certificate on the server (missing: ' + st.missing.join(', ') + '). See the README.' }))).catch(() => {});
   const node = el('div', { class: 'pform' }, f('Name', name), f('Home lodge', lodge), f('Grand Lodge', gl), f('Email', email), f('Phone', phone), f('Masonic resume', resume),
     el('div', { class: 'checkrow' }, el('label', {}, se, ' Put my email on the card and QR code'), ),
@@ -566,9 +566,11 @@ function renderMe() {
     el('h3', { class: 'sec', text: 'About you' }), profile.node,
     el('h3', { class: 'sec', text: 'Apple Wallet' }), profile.wallet,
     el('h3', { class: 'sec', text: 'Your data' }),
-    el('p', { class: 'sub' }, 'Everything lives on your own server. ', el('a', { href: '/api/export', download: 'masonic-passport-backup.json', text: 'Download a backup' }), ' (photos are in the server’s data/photos folder).'),
+    el('p', { class: 'sub' }, 'Everything lives on your own server. ', el('a', { href: 'api/export', download: 'masonic-passport-backup.json', text: 'Download a backup' }), ' (photos are kept on the server).'),
     el('p', { class: 'sub' }, `Lodge listings: ${S.lodges.filter((l) => !String(l.id).startsWith('c')).length.toLocaleString()} from OpenStreetMap contributors (ODbL)${S.lodgeBuilt ? ', built ' + S.lodgeBuilt : ''}. Grand Lodges: members of the `, el('a', { href: 'https://www.cogmna.info/', target: '_blank', rel: 'noopener noreferrer', text: 'Conference of Grand Masters of Masons in North America' }), '.'),
-    el('button', { class: 'btn ghost small', text: 'Sign out', on: { click: async () => { await api('POST', '/api/logout'); location.reload(); } } }))));
+    MULTI && el('p', { class: 'sub' }, 'Your passport is private to you. The people who run this site can see that you are a member, but not your visits, notes, contacts or photos.'),
+    MULTI && el('button', { class: 'btn ghost small', text: 'Delete my passport', on: { click: async () => { if (!confirm('Permanently delete your account, every visit, note, contact and photo? This cannot be undone. Download a backup first if you want one.')) return; await api('DELETE', 'api/account'); location.reload(); } } }),
+    el('button', { class: 'btn ghost small', text: 'Sign out', on: { click: async () => { await api('POST', 'api/logout'); location.reload(); } } }))));
 }
 
 // ---------- boot ----------
@@ -580,10 +582,10 @@ async function start() {
   initMap(); renderChips(); showView(location.hash.slice(1) || 'map');
 }
 (async () => {
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   try {
-    const s = await fetch('/api/session', { credentials: 'same-origin' }).then((r) => r.json());
-    if (s.pinRequired && !s.authed) showLogin(); else start();
+    const s = await fetch('api/session', { credentials: 'same-origin' }).then((r) => r.json());
+    if (s.pinRequired && !s.authed) { MULTI = !!s.multi; showLogin(); } else start();
   } catch { $('#boot').textContent = 'Cannot reach the passport server.'; }
 })();
 })();

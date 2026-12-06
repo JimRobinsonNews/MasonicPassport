@@ -124,6 +124,27 @@ cd ~/MasonicPassport && git pull && sudo systemctl restart masonic-passport
 
 Checking it's private: from a device that is *not* on your Tailscale account (phone off Wi-Fi with Tailscale switched off), the address should not load. If you later enable Tailscale *Funnel*, you would be exposing it publicly: don't.
 
+## Membership mode (many members, you issue the codes)
+
+For hosting it for a group (for example at `https://yoursite.org/passport`): start the server with an admin PIN instead of a single shared PIN.
+
+```bash
+ADMIN_PIN='a-long-secret-only-you-know' BASE_PATH=/passport COOKIE_SECURE=1 node server/server.js
+```
+
+1. Open `/passport/admin.html` and sign in with the admin PIN.
+2. After you have verified a brother your usual way, add his name (and lodge, and a private note of how you verified him). The page shows his **access code** (like `4MV2G-ZF26V`) once. Send it to him privately.
+3. He opens `/passport/`, types the code, and gets his own passport. Everyone's visits, notes, contacts and photos are stored separately (`data/users/<id>/`).
+
+From the admin page you can **reset** a code (the old one stops working and signed-in devices are signed out), **turn a member off** (reversible), or **delete** a member together with all of his data. Members can also delete their own passport from the Journey tab.
+
+Notes:
+- Codes are random (about 49 bits), stored only as an HMAC, and can never be displayed again. Wrong guesses are throttled to 5 per client per 10 minutes.
+- Admins see name, lodge, your note, last sign-in and how many lodges a member has stamped. They do not see his notes, contacts or photos through the app. Anyone with shell access to the server's disk can, so keep the host locked down and tell members who can reach it.
+- `BASE_PATH` makes the app live under a subpath; the proxy can pass the full path through or strip it. Set `COOKIE_SECURE=1` when serving over HTTPS (it is also set automatically when the proxy sends `X-Forwarded-Proto: https`).
+- Back up the whole `data/` folder (it contains `users.json`, `.secret` and every member's data). Losing `.secret` invalidates all codes.
+- Without `ADMIN_PIN` the app runs in single-user mode (`PASSPORT_PIN`) exactly as before.
+
 ## What it does
 
 - **Map**: lodges worldwide, clustered, plus a diamond marker for each Grand Lodge in the Conference of Grand Masters of Masons in North America. Search by lodge, city or Grand Lodge. Tap one to stamp it.

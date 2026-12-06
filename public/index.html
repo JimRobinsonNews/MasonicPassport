@@ -6,17 +6,17 @@
 <title>Masonic Passport</title>
 <meta name="theme-color" content="#0b1730">
 <meta name="description" content="A private travel passport for the lodges you have visited.">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/icons/icon-192.png">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Passport">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="/vendor/leaflet.css">
-<link rel="stylesheet" href="/vendor/MarkerCluster.css">
-<link rel="stylesheet" href="/vendor/MarkerCluster.Default.css">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="vendor/MarkerCluster.css">
+<link rel="stylesheet" href="vendor/MarkerCluster.Default.css">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="app" hidden>
@@ -69,16 +69,16 @@
   <form id="loginform">
     <div class="seal">&#9670;</div>
     <h2>Masonic Passport</h2>
-    <p>Enter your PIN to open your passport.</p>
-    <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN" required>
+    <p>Enter your PIN or access code to open your passport.</p>
+    <input id="pin" type="password" autocomplete="current-password" autocapitalize="characters" placeholder="PIN or access code" required>
     <button type="submit">Open</button>
     <p id="loginerr" role="alert"></p>
   </form>
 </div>
 <div id="boot">Opening your passport…</div>
 
-<script src="/vendor/leaflet.js"></script>
-<script src="/vendor/leaflet.markercluster.js"></script>
-<script src="/app.js"></script>
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/leaflet.markercluster.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
