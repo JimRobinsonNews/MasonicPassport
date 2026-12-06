@@ -62,9 +62,23 @@ function authed(req) {
   const good = Buffer.from(sign(exp)); const got = Buffer.from(sig);
   return good.length === got.length && crypto.timingSafeEqual(good, got);
 }
-const fails = new Map(); // ip -> {n, until}
-function throttled(ip) { const f = fails.get(ip); return f && f.until > Date.now() && f.n >= 5; }
-function noteFail(ip) { const f = fails.get(ip) || { n: 0, until: 0 }; f.n++; f.until = Date.now() + 10 * 60e3; fails.set(ip, f); }
+// Failed-PIN throttle: 5 wrong guesses per client, then locked for 10 minutes from the first miss.
+// Behind a reverse proxy on this machine (Tailscale serve, Caddy, cloudflared) every connection
+// comes from 127.0.0.1, so we key on the client identity the proxy reports instead. Forwarded
+// headers are trusted ONLY when the TCP peer is loopback; otherwise a remote client could spoof them.
+const fails = new Map(); // client -> {n, first}
+const WINDOW = 10 * 60e3, MAX_FAILS = 5;
+function clientKey(req) {
+  const peer = req.socket.remoteAddress || '';
+  if (peer === '127.0.0.1' || peer === '::1' || peer === '::ffff:127.0.0.1') {
+    const xff = String(req.headers['x-forwarded-for'] || '').split(',').pop().trim(); // last hop = added by our proxy
+    return xff || String(req.headers['cf-connecting-ip'] || '') || String(req.headers['tailscale-user-login'] || '') || peer;
+  }
+  return peer;
+}
+function live(ip) { const f = fails.get(ip); if (f && Date.now() - f.first > WINDOW) { fails.delete(ip); return null; } return f || null; }
+function throttled(ip) { const f = live(ip); return !!f && f.n >= MAX_FAILS; }
+function noteFail(ip) { const f = live(ip) || { n: 0, first: Date.now() }; f.n++; fails.set(ip, f); if (fails.size > 1000) for (const k of fails.keys()) { live(k); } }
 
 // ---------- helpers ----------
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -131,7 +145,7 @@ async function geocode(q) {
 
 // ---------- API ----------
 async function api(req, res, url) {
-  const ip = req.socket.remoteAddress || '';
+  const ip = clientKey(req);
   if (url.pathname === '/api/session' && req.method === 'GET') return send(res, 200, { pinRequired: !!PIN, authed: authed(req) });
   if (url.pathname === '/api/login' && req.method === 'POST') {
     if (throttled(ip)) return send(res, 429, { error: 'Too many attempts. Try again in a few minutes.' });
