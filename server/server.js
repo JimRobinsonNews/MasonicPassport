@@ -21,6 +21,7 @@ const ADMIN_PIN = process.env.ADMIN_PIN || '';       // membership mode: admin p
 const MULTI = !!ADMIN_PIN;
 const BASE = (process.env.BASE_PATH || '').replace(/\/+$/, ''); // e.g. /passport when hosted under a site subpath
 const COOKIE_PATH = BASE || '/';
+const TRUST_FORWARDED = process.env.TRUST_FORWARDED === '1'; // behind a trusted web-server proxy (e.g. the WordPress site forwarding /passport)
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 if (MULTI) fs.mkdirSync(USERS_DIR, { recursive: true }); else fs.mkdirSync(path.join(DATA_DIR, 'photos'), { recursive: true });
@@ -134,6 +135,10 @@ const fails = new Map(); // client -> {n, first}
 const WINDOW = 10 * 60e3, MAX_FAILS = 5;
 function clientKey(req) {
   const peer = req.socket.remoteAddress || '';
+  if (TRUST_FORWARDED) { // first hop is the visitor as seen by the forwarding site; extra hops are added by hosting infrastructure
+    const first = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+    if (first) return first;
+  }
   if (peer === '127.0.0.1' || peer === '::1' || peer === '::ffff:127.0.0.1') {
     const xff = String(req.headers['x-forwarded-for'] || '').split(',').pop().trim(); // last hop = added by our proxy
     return xff || String(req.headers['cf-connecting-ip'] || '') || String(req.headers['tailscale-user-login'] || '') || peer;
@@ -151,7 +156,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 const SEC = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'DENY' };
 function send(res, code, body, headers = {}) {
   const isObj = body !== null && typeof body === 'object' && !Buffer.isBuffer(body);
-  res.writeHead(code, { ...SEC, ...(isObj ? { 'Content-Type': 'application/json; charset=utf-8' } : {}), ...headers });
+  res.writeHead(code, { ...SEC, ...(isObj ? { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } : {}), ...headers });
   res.end(isObj ? JSON.stringify(body) : body);
 }
 function readBody(req, limit) {
@@ -227,7 +232,7 @@ async function adminApi(req, res, url, ip) {
   if (p === '/api/admin/logout' && req.method === 'POST') return send(res, 200, { ok: true }, { 'Set-Cookie': cookie(req, ADMIN_COOKIE, '', 0) });
   if (!adminAuthed(req)) return send(res, 401, { error: 'auth' });
   // state-changing admin calls must come from this site (cookie is SameSite=Strict; this is belt and braces)
-  if (req.method !== 'GET' && req.headers.origin && new URL(req.headers.origin).host !== req.headers.host) return send(res, 403, { error: 'Cross-site request refused.' });
+  if (req.method !== 'GET' && req.headers.origin && new URL(req.headers.origin).host !== ((TRUST_FORWARDED && req.headers['x-forwarded-host']) || req.headers.host)) return send(res, 403, { error: 'Cross-site request refused.' });
 
   if (p === '/api/admin/users' && req.method === 'GET')
     return send(res, 200, Object.values(users.users).sort((a, b) => a.name.localeCompare(b.name)).map(publicUser));

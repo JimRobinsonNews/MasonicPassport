@@ -1,0 +1,8 @@
+# Send everything under /passport/ to the proxy script (overrides WordPress's rules for this folder).
+DirectoryIndex index.php
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /passport/
+RewriteRule ^index\.php$ - [L]
+RewriteRule . index.php [L]
+</IfModule>
