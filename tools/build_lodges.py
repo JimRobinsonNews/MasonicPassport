@@ -50,6 +50,36 @@ def nearest_country(x,y,polys):
                 if d<bd: bd=d;best=val
     return best
 
+def lodge_no(name):
+    m = re.search(r"(?:\bno\.?|#|\blodge)\s*(\d{1,4})\b", name, re.I)
+    return int(m.group(1)) if m else None
+
+def merge_imports(rows):
+    """Add rows from data/imports/*.json (e.g. a Grand Lodge's list). A lodge already
+    present from OpenStreetMap (same jurisdiction + lodge number + a shared name word or
+    town) keeps its more precise OSM location and gets the list's canonical name."""
+    merged = 0
+    for f in sorted((ROOT/"data"/"imports").glob("lodges_*.json")):
+        imp = json.loads(f.read_text()); fl = imp["fields"]
+        for r in imp["rows"]:
+            row = dict(zip(fl, r)); n = lodge_no(row["name"])
+            words = {w for w in re.findall(r"[a-z]{3,}", row["name"].lower()) if w not in ("lodge",)}
+            hit = None
+            if n is not None:
+                for o in rows:
+                    if o[5] == row["jur"] and lodge_no(o[1]) == n and not o[0].startswith("imp-"):
+                        ow = set(re.findall(r"[a-z]{3,}", o[1].lower()))
+                        if words & ow or (row["city"] and o[6].lower() == row["city"].lower()): hit = o; break
+            if not hit:  # OSM entries without a number: match on the lodge's own name
+                base = lambda t: re.sub(r"\b(lodge|no\.?|f\s*&\s*a\s*m)\b|\d+|[^a-z ]", "", t.lower()).split()
+                for o in rows:
+                    if o[5] == row["jur"] and lodge_no(o[1]) is None and base(o[1]) and base(o[1]) == base(row["name"]): hit = o; break
+            if hit:
+                hit[1] = row["name"]; hit[6] = hit[6] or row["city"]; hit[0] = hit[0]; merged += 1
+            else:
+                rows.append([row["id"], row["name"], row["lat"], row["lon"], row["cc"], row["jur"], row["city"], row["street"], row["web"]])
+    return merged
+
 def main():
     raw = json.loads((RAW/"osm_lodges.json").read_text())
     countries = prep(fetch("ne_50m_admin_0_countries.geojson"), lambda p:p.get("ISO_A2_EH") if p.get("ISO_A2_EH") not in (None,"-99") else p.get("ISO_A2"))
@@ -81,13 +111,14 @@ def main():
         if not name:
             name="Masonic building"+(f" ({city})" if city else "")
         rows.append([f"{e['type'][0]}{e['id']}",name[:120],round(lat,5),round(lon,5),cc,jur,city[:60],street[:80],web[:200]])
+    merged = merge_imports(rows)
     rows.sort(key=lambda r:(r[4],r[5],r[1]))
     out={"built":datetime.date.today().isoformat(),
          "source":"OpenStreetMap contributors (ODbL), tags club=freemasonry / social_centre:for=freemasons",
          "fields":["id","name","lat","lon","cc","jur","city","street","web"],"rows":rows}
     dst=ROOT/"public"/"data"/"lodges.json"; dst.parent.mkdir(parents=True,exist_ok=True)
     dst.write_text(json.dumps(out,separators=(",",":"),ensure_ascii=False))
-    print(f"dropped {dropped} with no land location"); print(len(rows),"lodges ->",dst,f"{dst.stat().st_size/1e6:.1f} MB")
+    print(f"dropped {dropped} with no land location; merged {merged} imported lodges into existing OSM entries"); print(len(rows),"lodges ->",dst,f"{dst.stat().st_size/1e6:.1f} MB")
     from collections import Counter
     print(Counter(r[4] for r in rows).most_common(12))
 if __name__=="__main__": main()

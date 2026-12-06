@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Import a Grand Lodge's mailing-label PDF into public/data/lodges_<code>.json.
+"""Import a Grand Lodge's mailing-label PDF into data/imports/lodges_<code>.json (merged into public/data/lodges.json by tools/build_lodges.py).
 
   python3 tools/import_lodge_labels.py data/private/Lodge_Mailing_Labels.pdf GA
 
@@ -68,7 +68,7 @@ def main(pdf, code):
             slug = re.sub(r"[^a-z0-9]+", "-", l["name"].lower()).strip("-")
             rows.append([f"{code.lower()}-{l['num']}-{slug}"[:60], (l["name"] if l["name"].lower().endswith("lodge") else l["name"] + " Lodge") + f" No. {l['num']}", round(lat, 5), round(lon, 5), "US", f"US-{l['st']}", l["city"].title() if l["city"].isupper() else l["city"], "", ""])
     rows.sort(key=lambda r: r[1])
-    dst = ROOT / "public" / "data" / f"lodges_{code.lower()}.json"
+    dst = ROOT / "data" / "imports" / f"lodges_{code.lower()}.json"; dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(json.dumps({"built": time.strftime("%Y-%m-%d"), "source": f"Grand Lodge of {state_name} mailing list (town-level locations)",
                                "fields": ["id", "name", "lat", "lon", "cc", "jur", "city", "street", "web"], "rows": rows}, separators=(",", ":"), ensure_ascii=False))
     print(f"{len(rows)} placed -> {dst}"); 

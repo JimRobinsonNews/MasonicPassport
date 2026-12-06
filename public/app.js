@@ -68,13 +68,10 @@ async function loadAll() {
     fetch('/data/grand_lodges.json').then((r) => r.json()),
     fetch('/data/lodges.json').then((r) => (r.ok ? r.json() : { rows: [] })).catch(() => ({ rows: [] })),
   ]);
-  // optional per-Grand-Lodge lists (e.g. imported from a mailing list), same row format
-  const extras = await Promise.all(['/data/lodges_ga.json'].map((u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
   S.visits = state.visits || {}; S.custom = state.custom || {}; S.profile = state.profile || {};
   S.gls = gl; S.glById = new Map(gl.map((g) => [g.id, g]));
   const f = lod.fields || [];
   S.lodges = (lod.rows || []).map((r) => Object.fromEntries(f.map((k, i) => [k, r[i]])));
-  for (const x of extras) if (x) S.lodges.push(...x.rows.map((r) => Object.fromEntries(x.fields.map((k, i) => [k, r[i]]))));
   S.lodgeSource = lod.source; S.lodgeBuilt = lod.built;
   for (const c of Object.values(S.custom)) S.lodges.push({ ...c });
   S.byId = new Map(S.lodges.map((l) => [l.id, l]));
