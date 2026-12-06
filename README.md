@@ -26,6 +26,104 @@ PASSPORT_PIN=1234 npm start
 
 Installing requires HTTPS (or `localhost`). For use away from home, put it behind a private tunnel such as Tailscale (`tailscale serve`) or Cloudflare Tunnel, keep the PIN on, and don't publish it openly. Your passport is personal.
 
+## Deploy on a Raspberry Pi (private, only you)
+
+The Pi runs the app. Tailscale makes it reachable only from your own signed-in devices, with HTTPS, and you open no router ports.
+
+**1. Prepare the Pi.** Flash *Raspberry Pi OS Lite (64-bit)* with Raspberry Pi Imager (set a hostname, a user and SSH in the Imager's settings). A USB SSD is far more reliable than an SD card for data you care about. SSH in and update:
+
+```bash
+sudo apt update && sudo apt full-upgrade -y
+```
+
+**2. Install Node 22 and git.** The Pi's default Node is too old.
+
+```bash
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt install -y nodejs git openssl
+node -v    # v22.x
+```
+
+**3. Get the app.**
+
+```bash
+git clone https://github.com/JimRobinsonNews/MasonicPassport.git ~/MasonicPassport
+```
+
+**4. Set your PIN in a private file** (pick something long, not 1234):
+
+```bash
+sudo install -m 600 /dev/null /etc/masonic-passport.env
+echo 'PASSPORT_PIN=your-long-pin-here' | sudo tee /etc/masonic-passport.env
+```
+
+**5. Run it as a service.** Create `/etc/systemd/system/masonic-passport.service` (replace `pi` with your username):
+
+```ini
+[Unit]
+Description=Masonic Passport
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/MasonicPassport
+EnvironmentFile=/etc/masonic-passport.env
+Environment=PORT=8787
+ExecStart=/usr/bin/node server/server.js
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now masonic-passport
+systemctl status masonic-passport     # should say "active (running)"
+```
+
+It listens on `127.0.0.1:8787` only, so nothing can reach it yet.
+
+**6. Add Tailscale** (free for personal use). On the Pi:
+
+```bash
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up
+sudo tailscale serve --bg 8787
+```
+
+`tailscale up` prints a link to sign in. Then install Tailscale on your phone and laptop and sign in with the **same account**. In the Tailscale admin console, enable *MagicDNS* and *HTTPS Certificates* (DNS tab) if `serve` asks. It prints your private address, like `https://pi.your-tailnet.ts.net`.
+
+Open that address on your phone: sign in with your PIN, then Share → *Add to Home Screen* (iPhone) or menu → *Install app* (Android).
+
+**7. Back up nightly.** Everything that matters is in `data/` (`passport.json` and `photos/`). Create `~/backup-passport.sh`:
+
+```bash
+#!/bin/sh
+set -e
+DEST="$HOME/passport-backups"
+mkdir -p "$DEST"
+tar czf "$DEST/passport-$(date +%F).tar.gz" -C "$HOME/MasonicPassport" data --exclude=data/raw
+ls -1t "$DEST"/passport-*.tar.gz | tail -n +15 | xargs -r rm --   # keep the last 14
+```
+
+```bash
+chmod +x ~/backup-passport.sh
+(crontab -l 2>/dev/null; echo '30 3 * * * /home/pi/backup-passport.sh') | crontab -
+```
+
+Backups on the same Pi won't survive a dead card or drive, so also copy them elsewhere now and then: to your laptop (`scp pi@pi.your-tailnet.ts.net:passport-backups/*.tar.gz .`) or a USB stick. To restore, stop the service, untar into `~/MasonicPassport`, and start it again.
+
+**Updating the app later:**
+
+```bash
+cd ~/MasonicPassport && git pull && sudo systemctl restart masonic-passport
+```
+
+Checking it's private: from a device that is *not* on your Tailscale account (phone off Wi-Fi with Tailscale switched off), the address should not load. If you later enable Tailscale *Funnel*, you would be exposing it publicly: don't.
+
 ## What it does
 
 - **Map**: lodges worldwide, clustered, plus a diamond marker for each Grand Lodge in the Conference of Grand Masters of Masons in North America. Search by lodge, city or Grand Lodge. Tap one to stamp it.
