@@ -44,7 +44,7 @@ function sign(manifest, cfg) {
   return r.stdout;
 }
 
-const vcard = (p) => ['BEGIN:VCARD', 'VERSION:3.0', `FN:${p.name}`, p.lodge && `ORG:${p.lodge}`, p.shareEmail && p.email && `EMAIL:${p.email}`, p.sharePhone && p.phone && `TEL:${p.phone}`, 'END:VCARD']
+const vcard = (p) => ['BEGIN:VCARD', 'VERSION:3.0', `FN:${p.name}`, p.lodge && `ORG:${p.lodge}`, p.pastMaster && 'TITLE:Past Master', p.shareEmail && p.email && `EMAIL:${p.email}`, p.sharePhone && p.phone && `TEL:${p.phone}`, 'END:VCARD']
   .filter(Boolean).join('\r\n');
 
 function build(profile, stats, cfg) {
@@ -61,8 +61,8 @@ function build(profile, stats, cfg) {
     organizationName: 'Masonic Passport', description: 'Masonic travel passport', logoText: 'Masonic Passport',
     foregroundColor: 'rgb(244,236,216)', backgroundColor: 'rgb(11,23,48)', labelColor: 'rgb(201,162,74)',
     generic: {
-      primaryFields: [{ key: 'name', label: 'NAME', value: p.name }],
-      secondaryFields: [{ key: 'lodge', label: 'HOME LODGE', value: p.lodge || '-' }, { key: 'level', label: 'TRAVELLER', value: stats.level }],
+      primaryFields: [{ key: 'name', label: 'NAME', value: p.name + (p.pastMaster ? ', PM' : '') }],
+      secondaryFields: [{ key: 'lodge', label: p.pastMaster ? 'HOME LODGE \u00b7 PAST MASTER' + (p.pmYear ? ' ' + p.pmYear : '') : 'HOME LODGE', value: p.lodge || '-' }, { key: 'level', label: 'TRAVELLER', value: stats.level }],
       auxiliaryFields: [{ key: 'lodges', label: 'LODGES', value: stats.lodges }, { key: 'juris', label: 'JURISDICTIONS', value: stats.jurisdictions }, { key: 'countries', label: 'COUNTRIES', value: stats.countries }],
       backFields: back,
     },

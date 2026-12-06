@@ -171,3 +171,11 @@ h3.sec{font:600 .8rem var(--sans);letter-spacing:.08em;text-transform:uppercase;
 .pform{display:grid;gap:10px}.pf{display:block}.pf span{display:block;font-size:.76rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#5a4a28;margin-bottom:3px}
 .pform input[type=text],.pform input[type=email],.pform input[type=tel],.pform textarea{width:100%;padding:9px 10px;border:1px solid #cdbd92;border-radius:8px;background:#fffaf0;color:var(--ink);font-size:16px}
 .pform .checkrow label{display:flex;gap:8px;align-items:center;font-size:.92rem;color:var(--ink)}
+
+.whohead{display:flex;gap:12px;align-items:center}.whohead h2{margin:0}.whohead .sub{margin:2px 0 0}
+.pmemblem{flex:0 0 auto;display:inline-block;line-height:0;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.resumecard{display:flex;gap:14px;align-items:flex-start;margin:14px 0 6px;padding:14px;border:1px solid #cdbd92;border-radius:12px;background:linear-gradient(180deg,#fffaf0,#f6ecd2)}
+.resumecard .rbody{flex:1;min-width:0}.resumecard h3{margin:0 0 4px;font:600 1.25rem var(--serif);color:var(--ink)}
+.resumecard .rlodge{font-weight:600}.resumecard .rpm{color:#7a5c14;font-weight:600;font-size:.92rem}.resumecard .rgl{color:#5a4a28;font-size:.92rem}
+.rlist{margin:8px 0 0;padding-left:18px;font-size:.93rem}.rlist li{margin:2px 0}
+.homerow{display:flex;gap:10px;align-items:flex-start;margin:6px 0 10px;padding:10px;border:1px dashed #cdbd92;border-radius:10px;background:#fffaf0;cursor:pointer}.homerow span{display:block}.homerow small{display:block;color:#5a4a28;font-weight:400;margin-top:2px}.homerow input{margin-top:4px}

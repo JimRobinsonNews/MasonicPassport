@@ -84,16 +84,17 @@ function buildSearchIndex() {
 // ---------- derived stats ----------
 function visitList() { return Object.values(S.visits).sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || '').localeCompare(b.createdAt || '')); }
 function stats() {
-  const vs = visitList(); const juris = new Set(), countries = new Set(); let tyled = 0, degree = 0, dist = 0, people = new Set(), photos = 0, notes = 0, returns = 0, north = 0, south = 0, glv = 0;
+  const all = visitList(); const vs = all.filter((v) => !v.home); // a home-lodge visit is a record, not travel
+ const juris = new Set(), countries = new Set(); let tyled = 0, degree = 0, dist = 0, people = new Set(), photos = 0, notes = 0, returns = 0, north = 0, south = 0, glv = 0;
   vs.forEach((v, i) => {
     if (v.cc) countries.add(v.cc);
     const jk = v.jur || (v.cc ? 'C-' + v.cc : ''); if (jk) juris.add(jk);
     if (i) dist += km(vs[i - 1], v);
-    (v.people || []).forEach((p) => people.add((p.name + '|' + (p.email || '')).toLowerCase()));
-    photos += (v.photos || []).length; if ((v.notes || '').length > 20) notes++; returns += (v.revisits || []).length;
+    returns += (v.revisits || []).length;
     if (v.level === 'tyled' || v.level === 'degree') tyled++; if (v.level === 'degree') degree++;
     v.lat >= 0 ? north++ : south++; if (v.lodgeId.startsWith('gl:')) glv++;
   });
+  all.forEach((v) => { (v.people || []).forEach((p) => people.add((p.name + '|' + (p.email || '')).toLowerCase())); photos += (v.photos || []).length; if ((v.notes || '').length > 20) notes++; });
   return { lodges: vs.length, jurisdictions: juris.size, countries: countries.size, km: Math.round(dist), people: people.size, photos, notes, returns, bothHemis: north > 0 && south > 0, glv, tyled, degree };
 }
 const LEVELS = [
@@ -355,6 +356,7 @@ function openLodge(id) {
     el('dl', { class: 'kv' }, el('dt', { text: 'Visited' }), el('dd', { text: fmtDate(v.date) }), el('dt', { text: 'How' }), el('dd', { text: vlevel(v)[1] }),
       v.occasion && [el('dt', { text: 'Occasion' }), el('dd', { text: v.occasion })],
       (v.revisits || []).length > 0 && [el('dt', { text: 'Returned' }), el('dd', { text: v.revisits.map(fmtDate).join(' · ') })],
+      v.home && [el('dt', { text: 'Home lodge' }), el('dd', { text: 'Not counted as travel' })],
       v.wouldReturn && [el('dt', { text: 'Verdict' }), el('dd', { text: 'Would gladly return' })]),
     v.notes && [el('h3', { class: 'sec', text: 'Notes' }), el('div', { class: 'notes-text', text: v.notes })],
     people.length > 0 && [el('h3', { class: 'sec', text: 'Brethren met' }), people],
@@ -417,6 +419,9 @@ function openVisitForm(l, existing, isNew) {
   const notes = el('textarea', { value: v.notes || '', placeholder: 'Who welcomed you, what you will remember…', maxLength: 4000 });
   let level = v.level || (isNew ? 'tyled' : 'tour');
   const wr = el('input', { type: 'checkbox', checked: !!v.wouldReturn });
+  const norm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const suggestHome = isNew && S.profile.lodge && (norm(S.profile.lodge).includes(norm(l.name)) || norm(l.name).includes(norm(S.profile.lodge)));
+  const home = el('input', { type: 'checkbox', checked: v.home === undefined ? !!suggestHome : !!v.home });
   let people = (v.people || []).map((p) => ({ ...p })); let photos = [...(v.photos || [])]; let revisits = [...(v.revisits || [])];
   const peopleBox = el('div'); const thumbs = el('div', { class: 'thumbs' }); const revBox = el('div');
   const drawPeople = () => peopleBox.replaceChildren(...people.map((p, i) => el('div', { class: 'person' },
@@ -434,7 +439,7 @@ function openVisitForm(l, existing, isNew) {
   const form = el('form', { on: { submit: async (e) => {
     e.preventDefault(); save.disabled = true;
     try {
-      const saved = await saveVisit(l.id, { date: date.value, level, occasion: occasion.value, notes: notes.value, wouldReturn: wr.checked, people: people.filter((p) => p.name.trim()), photos, revisits: revisits.filter(Boolean), name: l.name, city: l.city, cc: l.cc, jur: l.jur, lat: l.lat, lon: l.lon });
+      const saved = await saveVisit(l.id, { date: date.value, level, occasion: occasion.value, notes: notes.value, wouldReturn: wr.checked, home: home.checked, people: people.filter((p) => p.name.trim()), photos, revisits: revisits.filter(Boolean), name: l.name, city: l.city, cc: l.cc, jur: l.jur, lat: l.lat, lon: l.lon });
       openLodge(l.id); if (isNew) $('#sheet .stamp-hero')?.classList.add('stamp-new'); toast(isNew ? 'Passport stamped.' : 'Saved.');
       void saved;
     } catch (err) { toast(err.message); save.disabled = false; }
@@ -443,6 +448,7 @@ function openVisitForm(l, existing, isNew) {
     el('div', { class: 'note', text: 'Keep it fraternal: record fellowship and friendship only. Nothing ritual, and nothing you would not say in front of the Tyler.' }),
     el('label', { text: 'How did you visit?' }),
     el('div', { class: 'levels', role: 'radiogroup' }, VLEVELS.map(([k, name, , desc]) => el('label', { class: 'lvl' }, el('input', { type: 'radio', name: 'lvl', value: k, checked: k === level, on: { change: () => (level = k) } }), el('span', {}, el('b', { text: name }), el('small', { text: desc }))))),
+    el('label', { class: 'homerow' }, home, el('span', {}, el('b', { text: ' This is my home lodge' }), el('small', { text: 'Kept as a record (degrees, nights, brethren) but not counted as travel: no lodge, country, distance or level credit.' }))),
     el('label', { text: 'Date of visit' }), date, el('label', { text: 'Occasion' }), occasion, dl,
     el('label', { text: 'Notes' }), notes,
     el('label', { text: 'Brethren I met' }), peopleBox,
@@ -498,7 +504,7 @@ function renderPassport() {
   };
   q.addEventListener('input', draw); sort.addEventListener('change', draw); draw();
   const who = S.profile.name ? `Passport of ${S.profile.name}` : 'Passport';
-  root.replaceChildren(el('div', { class: 'page' }, el('div', { class: 'paper' }, el('h2', { text: who }), el('p', { class: 'sub', text: S.profile.lodge ? `Home lodge: ${S.profile.lodge}` : 'Every lodge that has welcomed you.' }), el('div', { class: 'toolbar' }, q, sort), grid)));
+  root.replaceChildren(el('div', { class: 'page' }, el('div', { class: 'paper' }, el('div', { class: 'whohead' }, S.profile.pastMaster && el('span', { class: 'pmemblem', innerHTML: pmEmblemSVG(44), title: 'Past Master' }), el('div', {}, el('h2', { text: who + (S.profile.pastMaster ? ', PM' : '') }), el('p', { class: 'sub', text: S.profile.lodge ? `Home lodge: ${S.profile.lodge}` : 'Every lodge that has welcomed you.' }))), el('div', { class: 'toolbar' }, q, sort), grid)));
 }
 
 function allPeople() {
@@ -531,21 +537,45 @@ function renderBrethren() {
   root.replaceChildren(el('div', { class: 'page' }, el('div', { class: 'paper' }, el('h2', { text: 'Brethren on the road' }), el('p', { class: 'sub', text: 'Planning a trip? Filter by country to see who you know there.' }), el('div', { class: 'toolbar' }, q, reg), list)));
 }
 
+
+// Past Master's jewel: the square with a quadrant arc and the sun's rays (drawn here; decorative, self-reported).
+function pmEmblemSVG(size = 56) {
+  const rays = Array.from({ length: 7 }, (_, i) => { const t = (-90 + (i * 90) / 6) * Math.PI / 180; return `<line x1="${(34 + 24 * Math.cos(t)).toFixed(1)}" y1="${(56 + 24 * Math.sin(t)).toFixed(1)}" x2="${(34 + 34 * Math.cos(t)).toFixed(1)}" y2="${(56 + 34 * Math.sin(t)).toFixed(1)}"/>`; }).join('');
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="Past Master emblem"><defs><linearGradient id="pmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d58c"/><stop offset=".6" stop-color="#c9a24a"/><stop offset="1" stop-color="#8a6a22"/></linearGradient></defs>
+  <circle cx="50" cy="50" r="47" fill="#0b1730" stroke="url(#pmg)" stroke-width="3"/>
+  <g transform="translate(12 6) scale(.78)"><path d="M12 6 L12 76 L84 76 L84 62 L26 62 L26 6 Z" fill="url(#pmg)"/>
+  <path d="M34 56 m0 -24 a24 24 0 0 1 24 24" fill="none" stroke="url(#pmg)" stroke-width="5" stroke-linecap="round"/>
+  <g stroke="url(#pmg)" stroke-width="3" stroke-linecap="round">${rays}</g></g></svg>`;
+}
+function resumeCard() {
+  const P = S.profile; if (!P.name && !P.lodge && !P.resume) return null;
+  const lines = (P.resume || '').split('\n').map((l) => l.trim()).filter(Boolean);
+  return el('div', { class: 'resumecard' },
+    P.pastMaster && el('div', { class: 'pmemblem', innerHTML: pmEmblemSVG(64), title: 'Past Master' + (P.pmYear ? ' ' + P.pmYear : '') }),
+    el('div', { class: 'rbody' },
+      el('h3', { text: (P.name || 'Brother') + (P.pastMaster ? ', PM' : '') }),
+      P.lodge && el('div', { class: 'rlodge', text: 'Home lodge: ' + P.lodge }),
+      P.pastMaster && el('div', { class: 'rpm', text: 'Past Master' + (P.pmYear ? ' \u00b7 ' + P.pmYear : '') }),
+      P.grandLodge && el('div', { class: 'rgl', text: P.grandLodge }),
+      lines.length > 0 && el('ul', { class: 'rlist' }, lines.map((l) => el('li', { text: l })))));
+}
 function profileForm() {
   const P = S.profile;
   const f = (label, node) => el('label', { class: 'pf' }, el('span', { text: label }), node);
   const inp = (k, ph, type = 'text', max = 120) => el('input', { type, value: P[k] || '', placeholder: ph, maxLength: max });
   const name = inp('name', 'Your name', 'text', 80), lodge = inp('lodge', 'Your home lodge, e.g. Harmony Lodge No. 12'), gl = inp('grandLodge', 'Your Grand Lodge'),
     email = inp('email', 'you@example.com', 'email'), phone = inp('phone', '+1 555 010 0100', 'tel', 40);
+  const pm = el('input', { type: 'checkbox', checked: !!P.pastMaster }), pmYear = el('input', { type: 'text', inputMode: 'numeric', maxLength: 4, placeholder: 'Year, e.g. 2022', value: P.pmYear || '' });
+  const syncPm = () => { const w = pmYear.closest('label'); if (w) w.hidden = !pm.checked; }; pm.addEventListener('change', syncPm);
   const resume = el('textarea', { placeholder: 'Raised 2015, Harmony No. 12\nWorshipful Master 2022\nScottish Rite, York Rite, Shrine\u2026', maxLength: 2000, rows: 6 }); resume.value = P.resume || '';
   const se = el('input', { type: 'checkbox', checked: P.shareEmail !== false }), sp = el('input', { type: 'checkbox', checked: P.sharePhone !== false });
-  const save = async () => { S.profile = await api('PUT', 'api/profile', { name: name.value, lodge: lodge.value, grandLodge: gl.value, email: email.value, phone: phone.value, resume: resume.value, shareEmail: se.checked, sharePhone: sp.checked }); toast('Saved.'); };
+  const save = async () => { S.profile = await api('PUT', 'api/profile', { name: name.value, lodge: lodge.value, grandLodge: gl.value, email: email.value, phone: phone.value, resume: resume.value, pastMaster: pm.checked, pmYear: pmYear.value, shareEmail: se.checked, sharePhone: sp.checked }); toast('Saved.'); };
   const wallet = el('div', { class: 'sub', text: 'Checking Wallet setup\u2026' });
   api('GET', 'api/pass/status').then((st) => wallet.replaceChildren(st.configured
     ? el('div', {}, el('p', { class: 'sub', text: 'A card for your phone with your name, contact details, resume and a QR code others can scan to save your contact. Save your details first, then re-add the card whenever they change.' }),
         el('a', { class: 'btn gold', href: 'api/pass', text: 'Add to Apple Wallet' }))
     : el('p', { class: 'sub', text: 'Not set up yet. It needs an Apple Developer Pass Type ID certificate on the server (missing: ' + st.missing.join(', ') + '). See the README.' }))).catch(() => {});
-  const node = el('div', { class: 'pform' }, f('Name', name), f('Home lodge', lodge), f('Grand Lodge', gl), f('Email', email), f('Phone', phone), f('Masonic resume', resume),
+  const node = el('div', { class: 'pform' }, f('Name', name), f('Home lodge', lodge), el('div', { class: 'checkrow' }, el('label', {}, pm, ' I am a Past Master of my home lodge')), (() => { const w = f('Year installed (optional)', pmYear); w.hidden = !P.pastMaster; return w; })(), f('Grand Lodge', gl), f('Email', email), f('Phone', phone), f('Masonic resume', resume),
     el('div', { class: 'checkrow' }, el('label', {}, se, ' Put my email on the card and QR code'), ),
     el('div', { class: 'checkrow' }, el('label', {}, sp, ' Put my phone on the card and QR code')),
     el('div', { class: 'actions' }, el('button', { class: 'btn', text: 'Save', on: { click: save } })));
@@ -563,6 +593,7 @@ function renderMe() {
     el('h3', { class: 'sec', text: `Milestones · ${got.size} of ${MILESTONES.length}` }),
     el('div', { class: 'miles' }, MILESTONES.map(([id, ico, name, desc, fn, target]) => { const cur = Math.min(fn(s), target); const on = got.has(id);
       return el('div', { class: 'mile ' + (on ? 'got' : 'locked') }, el('div', { class: 'ico', text: ico }), el('div', { style: 'flex:1;min-width:0' }, el('b', { text: name }), el('small', { text: desc }), !on && el('div', { class: 'bar' }, el('i', { style: `width:${Math.round((cur / target) * 100)}%` })))); })),
+    resumeCard(),
     el('h3', { class: 'sec', text: 'About you' }), profile.node,
     el('h3', { class: 'sec', text: 'Apple Wallet' }), profile.wallet,
     el('h3', { class: 'sec', text: 'Your data' }),

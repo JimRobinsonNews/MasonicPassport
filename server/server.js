@@ -186,7 +186,7 @@ function cleanVisit(b, existing, photoDir) {
     date: isDate(b.date) ? b.date : new Date().toISOString().slice(0, 10),
     revisits: (Array.isArray(b.revisits) ? b.revisits : []).filter(isDate).slice(0, 100),
     level: VISIT_LEVELS.includes(b.level) ? b.level : 'tour',
-    notes: str(b.notes, 4000), occasion: str(b.occasion, 120), wouldReturn: !!b.wouldReturn,
+    notes: str(b.notes, 4000), occasion: str(b.occasion, 120), wouldReturn: !!b.wouldReturn, home: !!b.home,
     people, photos, _removed: [...own].filter((f) => !photos.includes(f)),
     updatedAt: new Date().toISOString(),
   };
@@ -290,7 +290,7 @@ async function api(req, res, url) {
     const c = wallet.config(DATA_DIR);
     if (!c.ok) return send(res, 501, { error: 'Wallet signing is not set up. Missing: ' + c.missing.join(', ') });
     if (!db.profile.name) return send(res, 400, { error: 'Add your name under “About you” first.' });
-    const vs = Object.values(db.visits), n = vs.length;
+    const vs = Object.values(db.visits).filter((v) => !v.home), n = vs.length; // home-lodge records are not travel
     const lvl = [[0, 'Newly Passported'], [1, 'Wayfarer'], [5, 'Sojourner'], [10, 'Traveller'], [25, 'Wide Traveller'], [50, 'Far Traveller'], [100, 'Citizen of the World']].filter(([t]) => n >= t).pop()[1];
     const stats = { level: lvl, lodges: n, countries: new Set(vs.map((v) => v.cc).filter(Boolean)).size, jurisdictions: new Set(vs.map((v) => v.jur || (v.cc ? 'C-' + v.cc : '')).filter(Boolean)).size };
     return send(res, 200, wallet.build(db.profile, stats, c), { 'Content-Type': 'application/vnd.apple.pkpass', 'Content-Disposition': 'attachment; filename="masonic-passport.pkpass"' });
@@ -308,7 +308,7 @@ async function api(req, res, url) {
   if (url.pathname === '/api/profile' && req.method === 'PUT') {
     const b = await readJSON(req, 4096);
     db.profile = { ...db.profile, name: str(b.name, 80), lodge: str(b.lodge, 120), grandLodge: str(b.grandLodge, 120), email: str(b.email, 120), phone: str(b.phone, 40),
-      resume: str(b.resume, 2000), shareEmail: !!b.shareEmail, sharePhone: !!b.sharePhone };
+      resume: str(b.resume, 2000), pastMaster: !!b.pastMaster, pmYear: /^\d{4}$/.test(String(b.pmYear || '')) ? String(b.pmYear) : '', shareEmail: !!b.shareEmail, sharePhone: !!b.sharePhone };
     await S.save(); return send(res, 200, db.profile);
   }
   if (url.pathname === '/api/lodge' && req.method === 'POST') {

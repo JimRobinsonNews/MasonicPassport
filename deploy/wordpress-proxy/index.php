@@ -7,9 +7,12 @@ $PUBLIC_HOST = $_SERVER['HTTP_HOST'];
 $uri = $_SERVER['REQUEST_URI'];
 if (!preg_match('#^/passport(/|\?|$)#', $uri)) { http_response_code(404); exit('Not found'); }
 
-$skip = ['host','connection','content-length','accept-encoding','x-forwarded-for','x-forwarded-proto','x-forwarded-host','transfer-encoding','expect','te','upgrade'];
+$skip = ['host','connection','content-length','accept-encoding','x-forwarded-for','x-forwarded-proto','x-forwarded-host','transfer-encoding','expect','te','upgrade','origin'];
 $headers = [];
 foreach (getallheaders() as $k => $v) { if (!in_array(strtolower($k), $skip, true)) $headers[] = "$k: $v"; }
+// Same-site requests: present the browser Origin as the app's own origin so its CSRF check passes. Other origins pass through and are refused.
+$o = $_SERVER['HTTP_ORIGIN'] ?? '';
+if ($o !== '') $headers[] = 'Origin: ' . (parse_url($o, PHP_URL_HOST) === $PUBLIC_HOST ? $ORIGIN : $o);
 $headers[] = 'X-Forwarded-For: ' . $_SERVER['REMOTE_ADDR'];
 $headers[] = 'X-Forwarded-Proto: https';
 $headers[] = 'X-Forwarded-Host: ' . $PUBLIC_HOST;
